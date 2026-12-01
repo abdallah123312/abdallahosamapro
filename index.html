@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>رحلة داخل عالم التكنولوجيا — فيلم تفاعلي</title>
+    <style>
+      :root {
+        --bg: #aee3ff;
+        --bg-deep: #7ecbf7;
+        --card: #ffffff;
+        --ink: #17324f;
+        --ink-soft: #3d5a76;
+        --sun: #ffc93c;
+        --sun-dark: #f5a623;
+        --coral: #ff6b5e;
+        --green: #2fbf71;
+        --green-dark: #1f9d57;
+        --red: #ef4444;
+        --red-dark: #c92f2f;
+        --blue: #2d9cdb;
+        --frame: #17324f;
+        --track: rgba(23, 50, 79, 0.15);
+        --shadow: 0 10px 0 rgba(23, 50, 79, 0.18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e2237;
+          --bg-deep: #0a1826;
+          --card: #16324e;
+          --ink: #f2f8ff;
+          --ink-soft: #b9d4ea;
+          --frame: #f2f8ff;
+          --track: rgba(242, 248, 255, 0.18);
+          --shadow: 0 10px 0 rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Segoe UI", "Noto Kufi Arabic", Tahoma, Arial, sans-serif;
+        background:
+          radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.35) 0 26px, transparent 27px),
+          radial-gradient(circle at 88% 8%, rgba(255, 255, 255, 0.28) 0 18px, transparent 19px),
+          radial-gradient(circle at 78% 88%, rgba(255, 255, 255, 0.22) 0 34px, transparent 35px),
+          radial-gradient(circle at 6% 82%, rgba(255, 255, 255, 0.2) 0 20px, transparent 21px),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-attachment: fixed;
+        color: var(--ink);
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 18px 14px 10px;
+      }
+      .wrap { width: 100%; max-width: 760px; display: flex; flex-direction: column; flex: 1; }
+
+      /* ---------- progress ---------- */
+      .progress-zone { margin-bottom: 14px; }
+      .progress-label {
+        display: flex; justify-content: space-between; align-items: center;
+        font-weight: 800; font-size: 1rem; color: var(--ink); margin-bottom: 7px;
+      }
+      .progress-label .step-name { background: var(--card); border: 3px solid var(--frame); border-radius: 999px; padding: 3px 14px; box-shadow: 0 4px 0 rgba(23,50,79,.18); }
+      .progress-track {
+        height: 22px; background: var(--track); border: 3px solid var(--frame);
+        border-radius: 999px; overflow: hidden; position: relative;
+      }
+      .progress-fill {
+        height: 100%; width: 0%;
+        background: repeating-linear-gradient(-45deg, var(--sun) 0 16px, var(--sun-dark) 16px 32px);
+        border-radius: 999px;
+        transition: width 0.7s ease;
+      }
+      .scene-dots { display: flex; justify-content: space-between; margin-top: 7px; padding: 0 2px; }
+      .scene-dots span {
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--card); border: 3px solid var(--frame);
+        display: grid; place-items: center; font-weight: 900; font-size: 0.9rem; color: var(--ink-soft);
+      }
+      .scene-dots span.done { background: var(--green); color: #fff; border-color: var(--green-dark); }
+      .scene-dots span.now { background: var(--sun); color: var(--ink); transform: scale(1.15); }
+
+      /* ---------- screens ---------- */
+      .screen { display: none; }
+      .screen.active { display: block; animation: pop 0.35s ease; }
+      @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.99); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .screen.active { animation: none; }
+        .progress-fill { transition: none; }
+      }
+
+      .card {
+        background: var(--card); border: 4px solid var(--frame); border-radius: 28px;
+        box-shadow: var(--shadow); padding: 26px 20px; text-align: center;
+      }
+
+      /* ---------- start ---------- */
+      .poster { font-size: 4.2rem; line-height: 1; margin-bottom: 6px; }
+      .lulu-hero {
+        width: min(210px, 55vw); aspect-ratio: 1; object-fit: cover; object-position: top center;
+        border-radius: 50%; border: 5px solid var(--frame);
+        box-shadow: 0 8px 0 rgba(23,50,79,.2); margin-bottom: 4px; background: #cfe9f7;
+      }
+      .lulu-name {
+        display: inline-block; background: var(--blue); color: #fff; font-weight: 900;
+        border: 3px solid var(--frame); border-radius: 999px; padding: 3px 18px;
+        font-size: 1.05rem; box-shadow: 0 4px 0 rgba(23,50,79,.22); margin-bottom: 8px;
+      }
+      .lulu-end {
+        width: min(150px, 40vw); aspect-ratio: 1; object-fit: cover; object-position: top center;
+        border-radius: 50%; border: 5px solid var(--frame);
+        box-shadow: 0 7px 0 rgba(23,50,79,.2); background: #cfe9f7;
+      }
+      /* ---------- question asker (Lulu) ---------- */
+      .asker { display: flex; align-items: center; gap: 14px; text-align: start; margin-bottom: 14px; }
+      .asker img {
+        width: 84px; height: 84px; flex: 0 0 auto; object-fit: cover; object-position: top center;
+        border-radius: 50%; border: 4px solid var(--frame); box-shadow: 0 5px 0 rgba(23,50,79,.2);
+        background: #cfe9f7;
+      }
+      .asker .who { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+      .asker .who .ask-label {
+        background: var(--blue); color: #fff; font-weight: 900; font-size: 1.05rem;
+        border: 3px solid var(--frame); border-radius: 999px; padding: 3px 16px;
+        box-shadow: 0 4px 0 rgba(23,50,79,.2);
+      }
+      h1.title { font-size: clamp(1.9rem, 7vw, 3rem); font-weight: 900; margin: 6px 0 4px; line-height: 1.35; }
+      .subtitle {
+        display: inline-block; background: var(--coral); color: #fff; font-weight: 900;
+        font-size: clamp(1.05rem, 4.5vw, 1.4rem); padding: 6px 22px; border-radius: 999px;
+        border: 3px solid var(--frame); box-shadow: 0 5px 0 rgba(23,50,79,.25); margin: 8px 0 14px;
+        transform: rotate(-2deg);
+      }
+      .intro { font-size: clamp(1.05rem, 4.2vw, 1.25rem); color: var(--ink-soft); font-weight: 700; line-height: 1.9; margin: 4px auto 22px; max-width: 30em; }
+      .big-btn {
+        font-family: inherit; cursor: pointer; border: 4px solid var(--frame);
+        background: var(--green); color: #fff; font-weight: 900;
+        font-size: clamp(1.3rem, 5.5vw, 1.7rem); border-radius: 999px;
+        padding: 16px 42px; min-height: 64px; min-width: min(320px, 90%);
+        box-shadow: 0 8px 0 var(--green-dark), 0 14px 0 rgba(23,50,79,.15);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .big-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 var(--green-dark), 0 8px 0 rgba(23,50,79,.15); }
+      .how { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+      .how span {
+        background: var(--bg); color: var(--ink); font-weight: 800; font-size: 0.98rem;
+        border: 3px solid var(--frame); border-radius: 16px; padding: 8px 14px;
+      }
+      @media (prefers-color-scheme: dark) { .how span { background: #0e2237; } }
+
+      /* ---------- video ---------- */
+      .video-frame {
+        border: 5px solid var(--frame); border-radius: 28px; overflow: hidden;
+        box-shadow: var(--shadow); background: #000; position: relative;
+      }
+      video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+      .tap-hint {
+        text-align: center; font-weight: 800; color: var(--ink); opacity: 0.75;
+        font-size: 0.95rem; margin-top: 10px;
+      }
+
+      /* ---------- question ---------- */
+      .q-badge {
+        display: inline-block; background: var(--sun); color: var(--ink); font-weight: 900;
+        border: 3px solid var(--frame); border-radius: 999px; padding: 4px 18px; font-size: 1rem;
+        box-shadow: 0 4px 0 rgba(23,50,79,.2); margin-bottom: 12px;
+      }
+      .q-text { font-size: clamp(1.3rem, 5.6vw, 1.8rem); font-weight: 900; line-height: 1.8; margin: 0 0 20px; }
+      .choices { display: flex; flex-direction: column; gap: 12px; }
+      .choice {
+        font-family: inherit; cursor: pointer; text-align: center;
+        background: var(--card); color: var(--ink);
+        border: 4px solid var(--frame); border-radius: 20px;
+        font-size: clamp(1.1rem, 4.8vw, 1.35rem); font-weight: 800; line-height: 1.6;
+        padding: 15px 16px; min-height: 62px; width: 100%;
+        box-shadow: 0 6px 0 rgba(23,50,79,.22);
+        transition: transform 0.12s ease, background 0.15s ease;
+      }
+      .choice:active { transform: translateY(3px); }
+      .choice.wrong { background: var(--red); border-color: var(--red-dark); color: #fff; animation: shake 0.45s ease; }
+      .choice.correct { background: var(--green); border-color: var(--green-dark); color: #fff; }
+      .choice:disabled { cursor: default; opacity: 0.92; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-9px); } 40% { transform: translateX(9px); }
+        60% { transform: translateX(-6px); } 80% { transform: translateX(6px); }
+      }
+      @media (prefers-reduced-motion: reduce) { .choice.wrong { animation: none; } }
+      .feedback {
+        min-height: 52px; display: grid; place-items: center;
+        font-size: clamp(1.2rem, 5vw, 1.5rem); font-weight: 900; margin-top: 16px;
+      }
+      .feedback.retry { color: var(--red); }
+      .feedback.bravo { color: var(--green-dark); font-size: clamp(1.5rem, 6.5vw, 2rem); }
+      @media (prefers-color-scheme: dark) { .feedback.bravo { color: var(--green); } .feedback.retry { color: #ff8a80; } }
+
+      /* ---------- end ---------- */
+      .stars { font-size: clamp(2.4rem, 10vw, 3.4rem); letter-spacing: 6px; line-height: 1.2; margin: 4px 0 8px; }
+      .stars .on { color: var(--sun-dark); text-shadow: 0 3px 0 rgba(23,50,79,.25); }
+      .stars .off { color: var(--track); }
+      .score-line { font-size: clamp(1.35rem, 5.8vw, 1.9rem); font-weight: 900; line-height: 1.8; margin: 0 0 6px; }
+      .score-sub { font-size: clamp(1.05rem, 4.4vw, 1.25rem); font-weight: 700; color: var(--ink-soft); line-height: 1.9; margin: 0 0 18px; }
+      .motto {
+        background: var(--sun); border: 4px solid var(--frame); border-radius: 22px;
+        box-shadow: 0 7px 0 rgba(23,50,79,.22);
+        font-size: clamp(1.45rem, 6.4vw, 2.1rem); font-weight: 900; line-height: 1.8; color: #17324f;
+        padding: 18px 16px; margin: 0 0 24px;
+      }
+
+      footer {
+        text-align: center; padding: 18px 0 8px; font-weight: 900;
+        color: var(--ink); opacity: 0.85; font-size: 1.05rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- progress -->
+      <div class="progress-zone" id="progressZone" hidden>
+        <div class="progress-label">
+          <span class="step-name" id="stepName">المشهد ١</span>
+          <span id="stepCount"></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="scene-dots" id="sceneDots" aria-hidden="true">
+          <span>١</span><span>٢</span><span>٣</span><span>٤</span><span>٥</span>
+        </div>
+      </div>
+
+      <!-- START -->
+      <section class="screen active" id="screen-start">
+        <div class="card">
+          <img class="lulu-hero" src="assets/lulu.webp" alt="لولو الروبوت، صاحبك في الرحلة" />
+          <div><span class="lulu-name">أنا لولو 🤖 صاحبك في الرحلة</span></div>
+          <h1 class="title">رحلة داخل عالم التكنولوجيا</h1>
+          <div><span class="subtitle">🎬 فيلم تفاعلي</span></div>
+          <p class="intro">استعد يا بطل! هنتفرج على الفيلم مع بعض، وفي وسط الرحلة هتقف عند أسئلة مهمة… جاوب صح عشان تكمل المغامرة وتتعلم إزاي تحمي نفسك على الإنترنت.</p>
+          <button class="big-btn" id="startBtn" type="button">ابدأ الرحلة ▶</button>
+          <div class="how">
+            <span>🎥 ٥ مشاهد قصيرة</span>
+            <span>❓ ٤ أسئلة</span>
+            <span>⭐ نجوم في الآخر</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIDEO -->
+      <section class="screen" id="screen-video">
+        <div class="video-frame">
+          <video id="player" playsinline preload="auto"></video>
+        </div>
+        <p class="tap-hint">اضغط على الفيديو للإيقاف المؤقت أو الاستكمال</p>
+      </section>
+
+      <!-- QUESTION -->
+      <section class="screen" id="screen-question">
+        <div class="card">
+          <div class="asker">
+            <img src="assets/lulu.webp" alt="لولو الروبوت" />
+            <div class="who">
+              <span class="ask-label">لولو بيسألك 🤖</span>
+              <span class="q-badge" id="qBadge">سؤال</span>
+            </div>
+          </div>
+          <p class="q-text" id="qText"></p>
+          <div class="choices" id="choices"></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- END -->
+      <section class="screen" id="screen-end">
+        <div class="card">
+          <img class="lulu-end" src="assets/lulu.webp" alt="لولو الروبوت بيحتفل معاك" />
+          <div class="stars" id="stars" aria-hidden="true"></div>
+          <p class="score-line" id="scoreLine"></p>
+          <p class="score-sub" id="scoreSub"></p>
+          <p class="motto">كن ذكيًا على الإنترنت، واحمِ معلوماتك!</p>
+          <button class="big-btn" id="replayBtn" type="button">🔁 شاهد تاني</button>
+        </div>
+      </section>
+
+
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦"];
+        function arNum(n) { return AR_DIGITS[n] !== undefined ? AR_DIGITS[n] : String(n); }
+
+        var QUESTIONS = {
+          q1: {
+            badge: "سؤال ١ من ٤",
+            text: "لو حد غريب على الإنترنت طلب اسمك الكامل وكلمة السر بتاعتك، تعمل إيه؟",
+            choices: [
+              { text: "أقوله على طول", correct: false },
+              { text: "مقولش معلوماتي الشخصية لأي حد غريب", correct: true },
+              { text: "أقوله اسمي بس", correct: false }
+            ]
+          },
+          q2: {
+            badge: "سؤال ٢ من ٤",
+            text: "إيه هي كلمة السر الأقوى؟",
+            choices: [
+              { text: "123456", correct: false },
+              { text: "تاريخ ميلادي", correct: false },
+              { text: "كلمة طويلة وصعبة حد يخمنها", correct: true }
+            ]
+          },
+          q3: {
+            badge: "سؤال ٣ من ٤",
+            text: "جالك رسالة بتقول: اضغط هنا عشان تكسب مليون جنيه! تعمل إيه؟",
+            choices: [
+              { text: "أضغط على الرابط بسرعة", correct: false },
+              { text: "أتأكد من مصدر الرسالة الأول، ومضغطش على روابط مشبوهة", correct: true },
+              { text: "أبعت الرسالة لكل أصحابي", correct: false }
+            ]
+          },
+          q4: {
+            badge: "السؤال الأخير ⭐",
+            text: "لو جالك رابط بيقول إنك كسبت جائزة، هتعمل إيه؟",
+            choices: [
+              { text: "أضغط على الرابط فورًا", correct: false },
+              { text: "أشارك كلمة السر عشان أستلم الجائزة", correct: false },
+              { text: "أتأكد من مصدر الرسالة وأسأل شخصًا بالغًا أثق فيه", correct: true }
+            ]
+          }
+        };
+
+        // The one-minute journey: 5 mini clips with a question gate
+        // after clips 2, 3, 4 and a final question after clip 5.
+        var FLOW = [
+          { type: "video", src: "assets/mini1.mp4", scene: 1 },
+          { type: "video", src: "assets/mini2.mp4", scene: 2 },
+          { type: "question", q: "q1", scene: 2 },
+          { type: "video", src: "assets/mini3.mp4", scene: 3 },
+          { type: "question", q: "q2", scene: 3 },
+          { type: "video", src: "assets/mini4.mp4", scene: 4 },
+          { type: "question", q: "q3", scene: 4 },
+          { type: "video", src: "assets/mini5.mp4", scene: 5 },
+          { type: "question", q: "q4", scene: 5 }
+        ];
+
+        var screens = {
+          start: document.getElementById("screen-start"),
+          video: document.getElementById("screen-video"),
+          question: document.getElementById("screen-question"),
+          end: document.getElementById("screen-end")
+        };
+        var player = document.getElementById("player");
+        var progressZone = document.getElementById("progressZone");
+        var progressFill = document.getElementById("progressFill");
+        var stepName = document.getElementById("stepName");
+        var stepCount = document.getElementById("stepCount");
+        var dots = document.getElementById("sceneDots").children;
+        var qBadge = document.getElementById("qBadge");
+        var qText = document.getElementById("qText");
+        var choicesBox = document.getElementById("choices");
+        var feedback = document.getElementById("feedback");
+
+        var stepIndex = -1;
+        var firstTryScore = 0;
+        var currentAttempts = 0;
+        var advanceTimer = null;
+
+        function show(name) {
+          Object.keys(screens).forEach(function (k) {
+            screens[k].classList.toggle("active", k === name);
+          });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function updateProgress(step) {
+          var pct = Math.round(((stepIndex + 1) / FLOW.length) * 100);
+          progressFill.style.width = pct + "%";
+          stepCount.textContent = "خطوة " + arNum(stepIndex + 1) + " من " + arNum(FLOW.length);
+          if (step.type === "video") {
+            stepName.textContent = "🎬 المشهد " + arNum(step.scene) + " من ٥";
+          } else {
+            stepName.textContent = "❓ سؤال بعد المشهد " + arNum(step.scene);
+          }
+          for (var i = 0; i < dots.length; i++) {
+            dots[i].classList.toggle("done", i + 1 < step.scene);
+            dots[i].classList.toggle("now", i + 1 === step.scene);
+          }
+        }
+
+        function playStep() {
+          var step = FLOW[stepIndex];
+          updateProgress(step);
+          if (step.type === "video") {
+            show("video");
+            player.src = step.src;
+            player.load();
+            var p = player.play();
+            if (p && p.catch) { p.catch(function () { /* user can tap the video to start it */ }); }
+          } else {
+            showQuestion(step);
+          }
+        }
+
+        function next() {
+          stepIndex++;
+          if (stepIndex >= FLOW.length) { showEnd(); return; }
+          playStep();
+        }
+
+        function showQuestion(step) {
+          var q = QUESTIONS[step.q];
+          currentAttempts = 0;
+          qBadge.textContent = q.badge;
+          qText.textContent = q.text;
+          feedback.textContent = "";
+          feedback.className = "feedback";
+          choicesBox.innerHTML = "";
+          q.choices.forEach(function (choice) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice";
+            btn.textContent = choice.text;
+            btn.addEventListener("click", function () { answer(btn, choice.correct); });
+            choicesBox.appendChild(btn);
+          });
+          show("question");
+        }
+
+        function answer(btn, correct) {
+          if (btn.disabled) return;
+          if (!correct) {
+            currentAttempts++;
+            btn.classList.add("wrong");
+            btn.disabled = true;
+            feedback.textContent = "حاول تاني يا بطل 💪";
+            feedback.className = "feedback retry";
+            return;
+          }
+          if (currentAttempts === 0) firstTryScore++;
+          btn.classList.add("correct");
+          var all = choicesBox.querySelectorAll(".choice");
+          for (var i = 0; i < all.length; i++) all[i].disabled = true;
+          feedback.textContent = "برافو! 🎉";
+          feedback.className = "feedback bravo";
+          advanceTimer = setTimeout(next, 1500);
+        }
+
+        function showEnd() {
+          progressFill.style.width = "100%";
+          stepName.textContent = "🏁 خلصت الرحلة";
+          stepCount.textContent = "";
+          for (var i = 0; i < dots.length; i++) { dots[i].classList.add("done"); dots[i].classList.remove("now"); }
+
+          var starsHtml = "";
+          for (var s = 1; s <= 4; s++) {
+            starsHtml += '<span class="' + (s <= firstTryScore ? "on" : "off") + '">★</span>';
+          }
+          document.getElementById("stars").innerHTML = starsHtml;
+          document.getElementById("scoreLine").textContent =
+            "جاوبت " + arNum(firstTryScore) + " من ٤ صح من أول مرة";
+          var sub;
+          if (firstTryScore === 4) sub = "مذهل! إنت بطل أمان الإنترنت 🏅 فاكر كل اللي اتعلمته في الرحلة.";
+          else if (firstTryScore >= 2) sub = "شغل جميل يا بطل! كمّلت الرحلة كلها واتعلمت إزاي تحمي نفسك.";
+          else sub = "برافو إنك كمّلت الرحلة لآخرها! شاهد تاني وهتفتكر الإجابات الصح أكتر.";
+          document.getElementById("scoreSub").textContent = sub;
+          show("end");
+        }
+
+        function startJourney() {
+          if (advanceTimer) { clearTimeout(advanceTimer); advanceTimer = null; }
+          stepIndex = -1;
+          firstTryScore = 0;
+          progressZone.hidden = false;
+          next();
+        }
+
+        player.addEventListener("ended", function () { next(); });
+        player.addEventListener("click", function () {
+          if (player.paused) { player.play(); } else { player.pause(); }
+        });
+        document.getElementById("startBtn").addEventListener("click", startJourney);
+        document.getElementById("replayBtn").addEventListener("click", startJourney);
+      })();
+    </script>
+  </body>
+</html>

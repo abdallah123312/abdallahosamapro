@@ -1,0 +1,61 @@
+[
+ {
+  "out": "assets/mini1.mp4",
+  "chunks": [
+   "assets-mini1.mp4.00.b64.txt",
+   "assets-mini1.mp4.01.b64.txt",
+   "assets-mini1.mp4.02.b64.txt"
+  ],
+  "size": 1012224
+ },
+ {
+  "out": "assets/mini2.mp4",
+  "chunks": [
+   "assets-mini2.mp4.00.b64.txt",
+   "assets-mini2.mp4.01.b64.txt",
+   "assets-mini2.mp4.02.b64.txt",
+   "assets-mini2.mp4.03.b64.txt",
+   "assets-mini2.mp4.04.b64.txt",
+   "assets-mini2.mp4.05.b64.txt",
+   "assets-mini2.mp4.06.b64.txt"
+  ],
+  "size": 2260124
+ },
+ {
+  "out": "assets/mini3.mp4",
+  "chunks": [
+   "assets-mini3.mp4.00.b64.txt",
+   "assets-mini3.mp4.01.b64.txt",
+   "assets-mini3.mp4.02.b64.txt"
+  ],
+  "size": 998613
+ },
+ {
+  "out": "assets/mini4.mp4",
+  "chunks": [
+   "assets-mini4.mp4.00.b64.txt",
+   "assets-mini4.mp4.01.b64.txt",
+   "assets-mini4.mp4.02.b64.txt",
+   "assets-mini4.mp4.03.b64.txt",
+   "assets-mini4.mp4.04.b64.txt",
+   "assets-mini4.mp4.05.b64.txt"
+  ],
+  "size": 1921762
+ },
+ {
+  "out": "assets/mini5.mp4",
+  "chunks": [
+   "assets-mini5.mp4.00.b64.txt",
+   "assets-mini5.mp4.01.b64.txt",
+   "assets-mini5.mp4.02.b64.txt"
+  ],
+  "size": 863019
+ },
+ {
+  "out": "assets/lulu.webp",
+  "chunks": [
+   "assets-lulu.webp.00.b64.txt"
+  ],
+  "size": 172020
+ }
+]
