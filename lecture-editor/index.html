@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مونتاج المحاضرات — أداة مجانية للكل</title>
+<meta name="description" content="أداة مجانية لمونتاج المحاضرات والفيديوهات التعليمية: قص، إزالة صمت، تظبيط ألوان وصوت، وتصدير ليوتيوب والشورتس — كل الشغل بيتم على جهازك، والفيديو ما بيترفعش لأي سيرفر.">
+<style>
+:root{--blue:#1e3a5f;--blue2:#2563eb;--sky:#38bdf8;--bg:#f4f7fb;--ink:#1f2937;--muted:#6b7280}
+*{box-sizing:border-box} body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;padding:26px 16px;text-align:center}
+header h1{margin:0;font-size:30px} header p{margin:8px 0 0;color:#dbeafe;font-size:16px}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.badges span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:5px 13px;border-radius:99px;font-size:13.5px}
+main{max-width:920px;margin:22px auto;padding:0 14px 50px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(30,58,95,.06)}
+.card h2{margin:0 0 12px;font-size:20px;color:var(--blue)}
+.drop{border:2.5px dashed var(--blue2);border-radius:14px;padding:36px 14px;text-align:center;cursor:pointer;background:#eff6ff}
+.drop.over{background:#dbeafe} .drop b{font-size:19px;color:var(--blue)}
+video{width:100%;max-height:420px;border-radius:12px;background:#000;margin-top:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap} .row>*{flex:1;min-width:180px}
+label{display:block;font-weight:700;margin:10px 0 5px}
+input[type=text],select{width:100%;padding:11px;border:1.5px solid #d1d5db;border-radius:10px;font:inherit;background:#fff}
+input[type=range]{width:100%;accent-color:var(--blue2)}
+.grades{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.grade{border:2px solid #e5e7eb;border-radius:12px;padding:12px;text-align:center;cursor:pointer;background:#fff}
+.grade.sel{border-color:var(--blue2);background:#eff6ff;box-shadow:0 0 0 2px var(--sky)}
+.grade .sw{height:42px;border-radius:8px;margin-bottom:7px}
+.toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.tog{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #e5e7eb;border-radius:12px;padding:12px;cursor:pointer}
+.tog input{width:21px;height:21px;accent-color:var(--blue2);flex:none;margin-top:2px}
+.tog small{display:block;color:var(--muted);font-weight:400}
+button{font:inherit;font-weight:800;border:0;border-radius:13px;cursor:pointer}
+#go{width:100%;padding:17px;font-size:21px;background:var(--blue2);color:#fff}
+#go:disabled{opacity:.45;cursor:not-allowed}
+.bar{height:20px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue2),var(--sky));transition:width .4s}
+.dl{display:block;text-align:center;padding:15px;border-radius:13px;background:#16a34a;color:#fff;font-weight:900;font-size:19px;text-decoration:none;margin-top:12px}
+.hint{color:var(--muted);font-size:14px} .err{color:#b91c1c;font-weight:700;white-space:pre-wrap}
+.seg{display:flex;gap:8px} .seg button{flex:1;padding:13px;background:#fff;border:2px solid #d1d5db}
+.seg button.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 16px 34px;line-height:1.9}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 مونتاج المحاضرات</h1>
+  <p>قصّ، شيل الصمت، ظبّط الألوان والصوت، ونزّل الفيديو جاهز للنشر</p>
+  <div class="badges"><span>مجاني للكل</span><span>من غير تسجيل</span><span>🔒 الفيديو ما بيطلعش من جهازك</span></div>
+</header>
+<main>
+  <section class="card"><h2>١) ارفع الفيديو</h2>
+    <div class="drop" id="drop"><b>اسحب الفيديو هنا أو دوس للاختيار</b>
+      <div class="hint">MP4 / MOV / WebM — الأفضل أقل من ٥٠٠ ميجا عشان يشتغل بسلاسة على جهازك</div></div>
+    <input type="file" id="file" accept="video/*" hidden>
+    <video id="prev" controls hidden></video>
+    <div class="hint" id="finfo"></div>
+  </section>
+
+  <section class="card"><h2>٢) القص ✂️</h2>
+    <div class="row">
+      <div><label>ابدأ من (دقيقة:ثانية)</label><input type="text" id="start" placeholder="0:00"></div>
+      <div><label>اخلص عند (دقيقة:ثانية)</label><input type="text" id="end" placeholder="سيبها فاضية للآخر"></div>
+    </div>
+    <label>أو احتفظ بمقاطع محددة بس (اختياري)</label>
+    <input type="text" id="keep" placeholder="مثال: 0:10-5:00, 7:00-20:00">
+    <div class="hint">لو كتبت مقاطع، هيتاخد بيها بدل من–إلى.</div>
+  </section>
+
+  <section class="card"><h2>٣) الألوان 🎨</h2>
+    <div class="grades" id="grades"></div>
+    <label>زوم (تقريب على السبورة أو الشاشة): <span id="zoomv">1.0×</span></label>
+    <input type="range" id="zoom" min="1" max="2" step="0.1" value="1">
+  </section>
+
+  <section class="card"><h2>٤) تحسينات</h2>
+    <div class="toggles">
+      <label class="tog"><input type="checkbox" id="silence" checked><span>إزالة الصمت<small>يشيل السكتات الطويلة تلقائيًا</small></span></label>
+      <label class="tog"><input type="checkbox" id="denoise" checked><span>تنقية الصوت<small>تقليل الضوضاء والهوا</small></span></label>
+      <label class="tog"><input type="checkbox" id="loudnorm" checked><span>توحيد مستوى الصوت<small>بمعيار يوتيوب</small></span></label>
+      <label class="tog"><input type="checkbox" id="intro"><span>إنترو وأوترو<small>كارت عنوان بسيط في الأول والآخر</small></span></label>
+    </div>
+    <label>عنوان المحاضرة (للإنترو)</label>
+    <input type="text" id="title" placeholder="مثال: شرح الدرس الأول">
+  </section>
+
+  <section class="card"><h2>٥) التصدير</h2>
+    <div class="seg" id="export">
+      <button data-v="youtube" class="sel">▶️ يوتيوب (أفقي)</button>
+      <button data-v="shorts">📱 شورتس / ريلز (عمودي)</button>
+    </div>
+    <label>الجودة</label>
+    <select id="quality"><option value="18">عالية (الأفضل ليوتيوب)</option>
+    <option value="21">متوسطة (حجم أصغر)</option><option value="26">صغيرة (أسرع رفع)</option></select>
+    <div class="hint">أول مرة بس، المتصفح هينزّل محرك المونتاج (حوالي ٣٠ ميجا) وبعدين يشتغل على طول. المونتاج بيتم على جهازك، فالوقت على حسب طول الفيديو وقوة الجهاز.</div>
+  </section>
+
+  <button id="go" disabled>ابدأ المونتاج 🚀</button>
+
+  <section class="card" id="prog" hidden><h2>الشغل ماشي…</h2>
+    <div class="bar"><i id="barfill"></i></div><p id="stage"></p><p class="err" id="err"></p>
+    <video id="resultv" controls hidden></video>
+    <a class="dl" id="dl" hidden download="lecture-final.mp4">⬇️ نزّل الفيديو النهائي</a>
+  </section>
+</main>
+<footer>أداة مجانية لأي مدرس أو صانع محتوى تعليمي — من غير حساب ومن غير علامة مائية.<br>
+كل المعالجة بتحصل داخل متصفحك، وفيديوهاتك ما بتترفعش لأي سيرفر.</footer>
+
+<script type="module">
+import { FFmpeg } from "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js";
+async function fetchFile(f){return new Uint8Array(await f.arrayBuffer())}
+async function toBlobURL(url,type){const r=await fetch(url);if(!r.ok)throw new Error("مش قادر أنزّل محرك المونتاج، اتأكد من النت وجرّب تاني");return URL.createObjectURL(new Blob([await r.arrayBuffer()],{type}))}
+
+const $=id=>document.getElementById(id);
+let file=null, grade="natural", exp="youtube", ffmpeg=null, logLines=[];
+const GRADES={
+ natural:"eq=contrast=1.06:brightness=0.01:saturation=1.12,unsharp=5:5:0.6:5:5:0.0",
+ board:"curves=all='0/0 0.25/0.20 0.6/0.66 1/1',eq=contrast=1.12:saturation=1.15,unsharp=5:5:0.8:5:5:0.0",
+ warm:"colorbalance=rs=.05:rm=.04:bs=-.05:bm=-.04,eq=contrast=1.05:saturation=1.10",
+ punchy:"curves=all='0/0 0.25/0.17 0.75/0.83 1/1',eq=saturation=1.28,unsharp=5:5:0.6:5:5:0.0",
+ cinematic:"colorbalance=rh=.05:bs=.07:bm=.03,curves=all='0/0.02 0.5/0.5 1/0.98',eq=saturation=0.95",
+ none:""};
+const GRADE_UI=[["natural","طبيعي","linear-gradient(135deg,#86efac,#14532d)"],
+["board","سبورة","linear-gradient(135deg,#fff,#9ca3af)"],
+["warm","دافي","linear-gradient(135deg,#fde68a,#b45309)"],
+["punchy","قوي","linear-gradient(135deg,#f472b6,#2563eb)"],
+["cinematic","سينمائي","linear-gradient(135deg,#164e63,#111827)"],
+["none","من غير","linear-gradient(135deg,#e5e7eb,#f9fafb)"]];
+for(const [v,n,bg] of GRADE_UI){const d=document.createElement("div");
+ d.className="grade"+(v===grade?" sel":"");d.innerHTML=`<div class="sw" style="background:${bg}"></div>${n}`;
+ d.onclick=()=>{grade=v;document.querySelectorAll(".grade").forEach(x=>x.classList.remove("sel"));d.classList.add("sel")};
+ $("grades").appendChild(d)}
+document.querySelectorAll("#export button").forEach(b=>b.onclick=()=>{
+ exp=b.dataset.v;document.querySelectorAll("#export button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel")});
+$("zoom").oninput=e=>$("zoomv").textContent=Number(e.target.value).toFixed(1)+"×";
+const drop=$("drop");
+drop.onclick=()=>$("file").click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};
+drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");setFile(e.dataTransfer.files[0])};
+$("file").onchange=e=>setFile(e.target.files[0]);
+function setFile(f){if(!f)return;file=f;$("prev").src=URL.createObjectURL(f);$("prev").hidden=false;
+ $("finfo").textContent=`${f.name} — ${(f.size/1e6).toFixed(1)} ميجا`;$("go").disabled=false}
+function parseTime(s){if(!s)return null;return s.split(":").reduce((t,p)=>t*60+parseFloat(p),0)}
+function stage(txt,pct){$("stage").textContent=txt;if(pct!=null)$("barfill").style.width=pct+"%"}
+
+async function loadEngine(){
+ if(ffmpeg) return ffmpeg;
+ stage("بنزّل محرك المونتاج (أول مرة بس)…",8);
+ ffmpeg=new FFmpeg();
+ ffmpeg.on("log",({message})=>{logLines.push(message);if(logLines.length>4000)logLines.shift()});
+ ffmpeg.on("progress",({progress})=>{
+   const base=window._pbase||40, span=window._pspan||45;
+   $("barfill").style.width=Math.min(97,base+Math.max(0,progress)*span)+"%";});
+ const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
+ await ffmpeg.load({
+   classWorkerURL: new URL("vendor/worker.js", location.href).href,
+   coreURL: await toBlobURL(`${base}/ffmpeg-core.js`,"text/javascript"),
+   wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`,"application/wasm")});
+ return ffmpeg;
+}
+
+function titleCardPNG(text,w,h){
+ const c=document.createElement("canvas");c.width=w;c.height=h;
+ const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#1e3a5f");g.addColorStop(1,"#2563eb");
+ x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.strokeStyle="#38bdf8";x.lineWidth=Math.max(4,w/300);
+ x.strokeRect(w*0.04,h*0.05,w*0.92,h*0.9);
+ x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";
+ x.direction="rtl";
+ let fs=Math.min(w,h)*0.085;
+ x.font=`bold ${fs}px "Segoe UI",Tahoma,Arial,sans-serif`;
+ while(x.measureText(text).width>w*0.84 && fs>18){fs-=4;x.font=`bold ${fs}px "Segoe UI",Tahoma,Arial,sans-serif`}
+ x.fillText(text,w/2,h/2);
+ return new Promise(r=>c.toBlob(async b=>r(new Uint8Array(await b.arrayBuffer())),"image/png"));
+}
+
+$("go").onclick=async()=>{
+ if(!file)return;
+ if(file.size>1.5e9){$("prog").hidden=false;$("err").textContent="الملف كبير أوي على المتصفح (أكتر من ١٫٥ جيجا). جرّب نسخة أصغر أو قصّه الأول.";return}
+ $("go").disabled=true;$("prog").hidden=false;$("err").textContent="";
+ $("dl").hidden=$("resultv").hidden=true;
+ try{
+  const ff=await loadEngine();
+  stage("برفع الفيديو لمحرك المونتاج على جهازك…",15);
+  const ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
+  const input="input."+ext;
+  await ff.writeFile(input, await fetchFile(file));
+  // المدة والمقاس من عنصر المعاينة
+  const v=$("prev");
+  await new Promise(r=>{if(v.readyState>=1)r();else v.onloadedmetadata=r});
+  const dur=v.duration, iw=v.videoWidth||1280, ih=v.videoHeight||720;
+  // نطاق القص / المقاطع
+  let keeps;
+  const keepTxt=$("keep").value.trim();
+  if(keepTxt){
+    keeps=keepTxt.split(",").map(s=>{const[a,b]=s.trim().split("-");return[parseTime(a),parseTime(b)]})
+      .filter(([a,b])=>a!=null&&b!=null&&b>a);
+    if(!keeps.length) throw new Error("صيغة المقاطع مش سليمة، مثال: 0:10-5:00, 7:00-20:00");
+  }else{
+    keeps=[[parseTime($("start").value.trim())||0, parseTime($("end").value.trim())||dur]];
+  }
+  // إزالة الصمت
+  if($("silence").checked){
+    stage("بدوّر على السكتات الصامتة…",22); window._pbase=22; window._pspan=10;
+    logLines=[];
+    await ff.exec(["-i",input,"-af","silencedetect=noise=-35dB:d=0.8","-f","null","-"]);
+    const sil=[];let st=null;
+    for(const line of logLines){
+      let m=line.match(/silence_start:\s*([\d.]+)/); if(m)st=parseFloat(m[1]);
+      m=line.match(/silence_end:\s*([\d.]+)/);
+      if(m&&st!=null){sil.push([st,parseFloat(m[1])]);st=null}
+    }
+    if(st!=null)sil.push([st,dur]);
+    if(sil.length){
+      const pad=0.15, out=[];
+      for(const[lo,hi]of keeps){
+        let cur=lo;
+        for(const[s,e]of sil){
+          if(e<=lo||s>=hi)continue;
+          if(s-cur>0.2)out.push([cur,Math.min(s+pad,hi)]);
+          cur=Math.max(cur,e-pad);
+        }
+        if(hi-cur>0.2)out.push([cur,hi]);
+      }
+      if(out.length)keeps=out;
+      stage(`لقيت ${sil.length} سكتة، هشيلها…`,32);
+    }
+  }
+  // مقاس الإخراج
+  let ow,oh;
+  if(exp==="shorts"){ow=1080;oh=1920}
+  else{const s=Math.min(1,1920/iw);ow=Math.round(iw*s/2)*2;oh=Math.round(ih*s/2)*2}
+  // فلتر المونتاج
+  const parts=[],labels=[];
+  keeps.forEach(([s,e],i)=>{
+    parts.push(`[0:v]trim=start=${s.toFixed(3)}:end=${e.toFixed(3)},setpts=PTS-STARTPTS[v${i}]`);
+    parts.push(`[0:a]atrim=start=${s.toFixed(3)}:end=${e.toFixed(3)},asetpts=PTS-STARTPTS[a${i}]`);
+    labels.push(`[v${i}][a${i}]`);
+  });
+  let fc=parts.join(";")+";"+labels.join("")+`concat=n=${keeps.length}:v=1:a=1[vcat][acat]`;
+  const vf=[];const zoom=Number($("zoom").value);
+  if(zoom>1)vf.push(`crop=iw/${zoom}:ih/${zoom}`);
+  if(GRADES[grade])vf.push(GRADES[grade]);
+  if(exp==="shorts")vf.push(`scale=${ow}:${oh}:force_original_aspect_ratio=increase,crop=${ow}:${oh}`);
+  else vf.push(`scale=${ow}:${oh}`);
+  vf.push("fps=30","format=yuv420p");
+  fc+=`;[vcat]${vf.join(",")}[vout]`;
+  const af=[];
+  if($("denoise").checked)af.push("afftdn=nf=-25","highpass=f=80");
+  if($("loudnorm").checked)af.push("loudnorm=I=-16:TP=-1.5:LRA=11");
+  fc+=`;[acat]${af.length?af.join(","):"anull"},aformat=sample_fmts=fltp:channel_layouts=stereo,aresample=48000[aout]`;
+  const intro=$("intro").checked;
+  const mainOut=intro?"main.mp4":"out.mp4";
+  stage("المونتاج شغال: قص وألوان وصوت… (الوقت على حسب طول الفيديو)",40);
+  window._pbase=40;window._pspan=intro?40:55;
+  const rc=await ff.exec(["-i",input,"-filter_complex",fc,"-map","[vout]","-map","[aout]",
+    "-c:v","libx264","-preset","veryfast","-crf",$("quality").value,
+    "-c:a","aac","-b:a","160k","-movflags","+faststart",mainOut]);
+  if(rc!==0)throw new Error("المونتاج وقف. جرّب فيديو أصغر أو شيل إزالة الصمت، واتأكد إن الفيديو فيه صوت.");
+  if(intro){
+    stage("بضيف الإنترو والأوترو…",84);window._pbase=84;window._pspan=10;
+    const title=$("title").value.trim()||"عنوان المحاضرة";
+    await ff.writeFile("intro.png", await titleCardPNG(title,ow,oh));
+    await ff.writeFile("outro.png", await titleCardPNG("شكرًا لحسن متابعتكم",ow,oh));
+    for(const n of["intro","outro"]){
+      const r=await ff.exec(["-loop","1","-i",n+".png","-f","lavfi","-i","anullsrc=r=48000:cl=stereo",
+        "-t","2.5","-r","30","-c:v","libx264","-preset","veryfast","-crf","18","-pix_fmt","yuv420p",
+        "-c:a","aac","-shortest",n+".mp4"]);
+      if(r!==0)throw new Error("الإنترو وقف، جرّب من غيره.");
+    }
+    const r=await ff.exec(["-i","intro.mp4","-i","main.mp4","-i","outro.mp4",
+      "-filter_complex","[0:v][0:a][1:v][1:a][2:v][2:a]concat=n=3:v=1:a=1[v][a]",
+      "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-crf",$("quality").value,
+      "-c:a","aac","-b:a","160k","-movflags","+faststart","out.mp4"]);
+    if(r!==0)throw new Error("دمج الإنترو وقف، جرّب من غيره.");
+  }
+  const data=await ff.readFile("out.mp4");
+  const blob=new Blob([data.buffer],{type:"video/mp4"});
+  const url=URL.createObjectURL(blob);
+  $("resultv").src=url;$("resultv").hidden=false;
+  $("dl").href=url;$("dl").hidden=false;
+  stage(`خلص ✅ حجم النتيجة ${(blob.size/1e6).toFixed(1)} ميجا — عاين ونزّل`,100);
+  for(const f of[input,"main.mp4","out.mp4","intro.png","outro.png","intro.mp4","outro.mp4"])
+    try{await ff.deleteFile(f)}catch(e){}
+ }catch(e){
+  $("err").textContent="حصلت مشكلة: "+(e&&e.message?e.message:e);
+ }finally{$("go").disabled=false}
+};
+</script>
+</body></html>
