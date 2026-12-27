@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الشركة — مكتب المساعدين</title>
+<meta name="description" content="كل المساعدين في مكان واحد: غرف، مهام، توزيع شغل، ومتابعة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --bg:#070b14;--bg2:#0b1220;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.07);
+ --line:rgba(255,255,255,.09);--txt:#f2f5fb;--mut:#93a1b8;--gold:#f5b93f;--gold2:#ffdf8e;
+ --teal:#2dd4bf;--vio:#8b7cf6;--pink:#f472b6;--blue:#38bdf8;--green:#34d399;--red:#fb7185;
+ --r:18px;--shadow:0 24px 60px rgba(0,0,0,.45)}
+html{scroll-behavior:smooth}
+body{font-family:'Tajawal','Cairo',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.font-h{font-family:'Cairo',sans-serif}
+::selection{background:var(--gold);color:#111}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#26324a;border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+/* خلفية حية */
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none;z-index:0;animation:float 16s ease-in-out infinite alternate}
+.orb.a{width:520px;height:520px;background:#123a5e;top:-180px;left:-120px}
+.orb.b{width:460px;height:460px;background:#4a3205;bottom:-200px;right:-100px;animation-delay:-6s}
+.orb.c{width:340px;height:340px;background:#2a1b5e;top:40%;left:45%;animation-delay:-11s;opacity:.35}
+@keyframes float{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,50px) scale(1.12)}}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%)}
+.wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:22px 20px 60px}
+/* الهيدر */
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 22px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(14px);box-shadow:var(--shadow);animation:rise .7s cubic-bezier(.2,.9,.3,1) both}
+.logo{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-size:30px;background:linear-gradient(140deg,var(--gold),#d98a12);box-shadow:0 12px 30px rgba(245,185,63,.35);animation:pulseGlow 3s ease-in-out infinite}
+@keyframes pulseGlow{0%,100%{box-shadow:0 12px 30px rgba(245,185,63,.35)}50%{box-shadow:0 12px 42px rgba(245,185,63,.6)}}
+header h1{font-size:clamp(22px,3.4vw,32px);font-weight:900;letter-spacing:-.5px}
+header h1 .gold{background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+header p{color:var(--mut);font-size:14.5px;margin-top:2px}
+.h-actions{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:14.5px;padding:12px 20px;border-radius:13px;transition:.22s;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:active{transform:scale(.96)}
+.btn-gold{background:linear-gradient(140deg,var(--gold),#e09a17);color:#1a1205;box-shadow:0 10px 26px rgba(245,185,63,.3)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(245,185,63,.45)}
+.btn-ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn-ghost:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+/* إحصائيات */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(10px);transition:.25s}
+.stat:hover{transform:translateY(-4px);border-color:rgba(245,185,63,.4)}
+.stat .n{font-family:'Cairo';font-size:34px;font-weight:900;line-height:1}
+.stat .l{color:var(--mut);font-size:13.5px;margin-top:6px;font-weight:600}
+.bar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .8s cubic-bezier(.2,.9,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+/* تخطيط */
+.layout{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(12px);box-shadow:var(--shadow);animation:rise .7s .1s both}
+.panel h2{font-size:18px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+.side{position:sticky;top:18px;display:grid;gap:18px}
+@media(max-width:980px){.side{position:static}}
+/* غرف */
+.room{width:100%;text-align:right;background:transparent;border:1px solid transparent;color:var(--txt);font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:14px;transition:.2s;font-size:15px;font-weight:700}
+.room:hover{background:var(--card2)}
+.room.on{background:linear-gradient(135deg,rgba(245,185,63,.16),rgba(245,185,63,.04));border-color:rgba(245,185,63,.45)}
+.room .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--card2);flex:none}
+.room small{display:block;color:var(--mut);font-weight:500;font-size:12px;margin-top:1px}
+.room .cnt{margin-inline-start:auto;background:rgba(255,255,255,.09);border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:800}
+/* أعضاء */
+.member{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:14px;transition:.2s;cursor:pointer;border:1px solid transparent}
+.member:hover{background:var(--card2)}
+.member.on{border-color:rgba(45,212,191,.5);background:rgba(45,212,191,.07)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:'Cairo';font-weight:900;font-size:17px;color:#0b0f18;flex:none;position:relative}
+.av::after{content:'';position:absolute;bottom:0;inset-inline-end:0;width:12px;height:12px;border-radius:50%;background:var(--green);border:2.5px solid var(--bg2)}
+.member b{font-size:15px;display:block}
+.member small{color:var(--mut);font-size:12.5px}
+.member .open{margin-inline-start:auto;color:var(--mut);text-decoration:none;font-size:17px;padding:6px;border-radius:9px;transition:.2s}
+.member .open:hover{color:var(--gold);background:rgba(245,185,63,.12)}
+/* بحث وفلاتر */
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:13px 42px 13px 14px;font-family:inherit;font-size:15px;outline:none;transition:.2s}
+.search input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,185,63,.14)}
+.search span{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);opacity:.6}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--mut);font-family:inherit;font-weight:700;font-size:13.5px;padding:11px 16px;border-radius:99px;cursor:pointer;transition:.2s}
+.chip:hover{color:var(--txt)}
+.chip.on{background:var(--gold);color:#1a1205;border-color:var(--gold)}
+/* كانبان */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:1200px){.board{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.board{grid-template-columns:1fr}}
+.col{background:rgba(255,255,255,.028);border:1px solid var(--line);border-radius:20px;padding:14px;min-height:300px;transition:.2s}
+.col.over{border-color:var(--gold);background:rgba(245,185,63,.06);transform:scale(1.012)}
+.col h3{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:13px}
+.dot{width:10px;height:10px;border-radius:50%}
+.col h3 .cnt{margin-inline-start:auto;color:var(--mut);font-size:13px;background:rgba(255,255,255,.07);padding:1px 10px;border-radius:99px}
+.task{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:11px;cursor:grab;transition:.22s;animation:rise .5s both}
+.task:hover{transform:translateY(-3px) rotate(-.3deg);border-color:rgba(245,185,63,.45);box-shadow:0 16px 34px rgba(0,0,0,.4)}
+.task.drag{opacity:.4;transform:rotate(2deg) scale(.97)}
+.task b{font-size:15.5px;line-height:1.5;display:block}
+.task p{color:var(--mut);font-size:13px;line-height:1.65;margin-top:5px}
+.meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:99px}
+.who{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.who i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900;color:#0b0f18}
+.t-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.t-actions button{flex:1;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--mut);font-family:inherit;font-weight:700;font-size:12.5px;padding:8px 4px;border-radius:10px;cursor:pointer;transition:.18s}
+.t-actions button:hover{color:var(--gold);border-color:rgba(245,185,63,.5)}
+.empty{color:var(--mut);text-align:center;padding:34px 10px;font-size:14px;border:1.5px dashed rgba(255,255,255,.12);border-radius:14px}
+/* شات الغرفة + نشاط */
+.lower{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:980px){.lower{grid-template-columns:1fr}}
+.msgs{display:grid;gap:12px;max-height:360px;overflow:auto;padding-inline-end:4px}
+.msg{display:flex;gap:11px;animation:rise .45s both}
+.msg .av{width:38px;height:38px;font-size:14px}
+.msg .av::after{display:none}
+.bubble{background:var(--card2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:11px 14px;max-width:88%}
+.bubble b{font-size:13.5px;color:var(--gold2)}
+.bubble p{font-size:14.5px;line-height:1.7;margin-top:2px}
+.bubble time{font-size:11px;color:var(--mut)}
+.send{display:flex;gap:9px;margin-top:15px}
+.send input,.send select{background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:13px;font-family:inherit;font-size:14.5px;outline:none}
+.send input{flex:1;min-width:0}
+.send input:focus,.send select:focus{border-color:var(--gold)}
+.act{display:grid;gap:0}
+.act div{display:flex;gap:11px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.055);font-size:14px;line-height:1.6;animation:rise .4s both}
+.act div:last-child{border:0}
+.act span{flex:none}
+.act time{margin-inline-start:auto;color:var(--mut);font-size:11.5px;white-space:nowrap}
+/* مودال */
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:18px;background:rgba(3,6,12,.72);backdrop-filter:blur(8px)}
+.modal.open{display:grid}
+.sheet{width:min(560px,100%);background:linear-gradient(165deg,#131c2e,#0b1220);border:1px solid rgba(245,185,63,.3);border-radius:24px;padding:26px;box-shadow:var(--shadow);animation:pop .38s cubic-bezier(.2,1.4,.4,1) both;max-height:92vh;overflow:auto}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:none}}
+.sheet h2{font-size:22px;font-weight:900;margin-bottom:4px}
+.sheet .sub{color:var(--mut);font-size:14px;margin-bottom:18px}
+label{display:block;font-weight:800;font-size:13.5px;margin:14px 0 7px;color:var(--gold2)}
+.sheet input,.sheet textarea,.sheet select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:13px;font-family:inherit;font-size:15px;outline:none;transition:.2s}
+.sheet input:focus,.sheet textarea:focus,.sheet select:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,185,63,.13)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.sheet .foot{display:flex;gap:10px;margin-top:22px}
+.sheet .foot .btn{flex:1;justify-content:center}
+/* توست */
+.toast{position:fixed;bottom:26px;inset-inline-start:50%;transform:translate(50%,90px);z-index:60;background:linear-gradient(140deg,#1c2942,#111a2c);border:1px solid rgba(245,185,63,.5);color:var(--txt);font-weight:800;font-size:15px;padding:15px 24px;border-radius:16px;box-shadow:var(--shadow);transition:.45s cubic-bezier(.2,1.3,.4,1);max-width:92vw;text-align:center}
+.toast.show{transform:translate(50%,0)}
+footer{text-align:center;color:var(--mut);font-size:13px;margin-top:34px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="grid-bg"></div>
+<div class="wrap">
+
+<header>
+ <div class="logo">🏢</div>
+ <div>
+  <h1>الشركة <span class="gold">— مكتب المساعدين</span></h1>
+  <p>كل المساعدين في مكان واحد: غرف، مهام، توزيع شغل، ومتابعة لحظة بلحظة.</p>
+ </div>
+ <div class="h-actions">
+  <button class="btn btn-ghost" onclick="meeting()">📣 اجتماع سريع</button>
+  <button class="btn btn-gold" onclick="openModal()">＋ مهمة جديدة</button>
+ </div>
+</header>
+
+<section class="stats" id="stats"></section>
+
+<div class="layout">
+ <aside class="side">
+  <div class="panel">
+   <h2>🚪 الغرف</h2>
+   <div id="rooms"></div>
+  </div>
+  <div class="panel">
+   <h2>👥 الفريق</h2>
+   <div id="members"></div>
+   <p style="color:var(--mut);font-size:12.5px;margin-top:12px;line-height:1.7">دوس على أي عضو لفلترة مهامه، وعلى ↗ لفتحه في مكانه.</p>
+  </div>
+ </aside>
+
+ <main>
+  <div class="panel">
+   <h2>📋 لوحة الشغل <span id="boardRoom" style="color:var(--gold);font-size:15px"></span></h2>
+   <div class="tools">
+    <div class="search"><span>🔎</span><input id="q" placeholder="دوّر في المهام…" oninput="render()"></div>
+    <button class="chip on" data-p="all" onclick="setP(this)">الكل</button>
+    <button class="chip" data-p="عالية" onclick="setP(this)">🔴 عالية</button>
+    <button class="chip" data-p="متوسطة" onclick="setP(this)">🟡 متوسطة</button>
+    <button class="chip" data-p="عادية" onclick="setP(this)">🟢 عادية</button>
+   </div>
+   <div class="board" id="board"></div>
+   <p style="color:var(--mut);font-size:12.5px;margin-top:14px">💡 اسحب أي كارت لعمود تاني، أو استخدم أزرار النقل. «انسخ التكليف» بيجهز نص المهمة تلزقه للمساعد على طول.</p>
+  </div>
+
+  <div class="lower">
+   <div class="panel">
+    <h2>💬 كلام الغرفة <span id="chatRoom" style="color:var(--gold);font-size:15px"></span></h2>
+    <div class="msgs" id="msgs"></div>
+    <div class="send">
+     <select id="sender"></select>
+     <input id="msgIn" placeholder="اكتب رسالة للفريق…" onkeydown="if(event.key==='Enter')sendMsg()">
+     <button class="btn btn-gold" onclick="sendMsg()">ابعت</button>
+    </div>
+   </div>
+   <div class="panel">
+    <h2>⚡ آخر النشاط</h2>
+    <div class="act" id="activity"></div>
+   </div>
+  </div>
+ </main>
+</div>
+
+<footer>الشركة شغالة من متصفحك — مهامك ورسايلك محفوظة على جهازك.<br>كل واحد في دوره، والمدير يراجع قبل ما الشغل يوصل.</footer>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="sheet">
+  <h2>＋ مهمة جديدة</h2>
+  <p class="sub">اكتب الشغلانة، ووزّعها على صاحبها في غرفتها.</p>
+  <label>عنوان المهمة</label>
+  <input id="fTitle" placeholder="مثال: تجهيز أسئلة درس جديد">
+  <label>التفاصيل</label>
+  <textarea id="fDesc" rows="3" placeholder="المطلوب بالظبط، والجودة المتوقعة…"></textarea>
+  <div class="row2">
+   <div><label>المسؤول</label><select id="fWho"></select></div>
+   <div><label>الغرفة</label><select id="fRoom"></select></div>
+  </div>
+  <div class="row2">
+   <div><label>الأولوية</label><select id="fPri"><option>عالية</option><option selected>متوسطة</option><option>عادية</option></select></div>
+   <div><label>الحالة</label><select id="fCol"><option value="new">جديدة</option><option value="doing">شغالة</option><option value="review">مراجعة</option><option value="done">خلصت</option></select></div>
+  </div>
+  <div class="foot">
+   <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+   <button class="btn btn-gold" onclick="addTask()">وزّع المهمة 🚀</button>
+  </div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MEMBERS=[
+ {id:'m1',name:'Muse ١ — المدير',role:'إدارة ومراجعة أخيرة',c:'#f5b93f',url:''},
+ {id:'m2',name:'Muse ٢ — الباحث',role:'أسئلة ومناهج',c:'#2dd4bf',url:''},
+ {id:'m3',name:'Muse ٣ — المصمم',role:'هيكل وتنسيق',c:'#f472b6',url:''},
+ {id:'m4',name:'Muse ٤ — الفيديو',role:'فيديوهات وعينات',c:'#38bdf8',url:''},
+ {id:'m5',name:'Muse ٥ — علي',role:'كتابة المذكرات',c:'#a78bfa',url:''},
+ {id:'gem',name:'Gemini',role:'بحث وصور وأفكار',c:'#60a5fa',url:'https://gemini.google.com'},
+ {id:'cla',name:'Claude',role:'إخراج وكتابة',c:'#fb923c',url:'https://claude.ai'},
+ {id:'gpt',name:'GPT',role:'مساعد عام',c:'#34d399',url:'https://chatgpt.com'},
+ {id:'ds',name:'DeepSeek',role:'تحليل وبرمجة',c:'#818cf8',url:'https://chat.deepseek.com'},
+];
+const ROOMS=[
+ {id:'all',name:'كل الشركة',desc:'كل الغرف مع بعض',ic:'🏢'},
+ {id:'mgmt',name:'غرفة الإدارة',desc:'توزيع ومراجعة',ic:'🧭'},
+ {id:'research',name:'غرفة البحث',desc:'أسئلة ومناهج',ic:'🔎'},
+ {id:'design',name:'غرفة التصميم',desc:'هيكل وتنسيق',ic:'🎨'},
+ {id:'video',name:'غرفة الفيديو',desc:'مونتاج وعينات',ic:'🎬'},
+ {id:'notes',name:'غرفة المذكرات',desc:'كتابة المحتوى',ic:'📚'},
+ {id:'general',name:'اجتماع عام',desc:'كلام الفريق كله',ic:'☕'},
+];
+const COLS=[{id:'new',name:'جديدة',c:'#38bdf8'},{id:'doing',name:'شغالة',c:'#f5b93f'},{id:'review',name:'مراجعة المدير',c:'#f472b6'},{id:'done',name:'خلصت ✅',c:'#34d399'}];
+const PRI={'عالية':'#fb7185','متوسطة':'#f5b93f','عادية':'#34d399'};
+const seed={
+ tasks:[
+  {id:1,t:'توزيع شغل الأسبوع على الفريق',d:'كل واحد في دوره، وأمر محدد لكل مهمة.',who:'m1',room:'mgmt',pri:'عالية',col:'doing'},
+  {id:2,t:'تجميع أسئلة الوحدة الجديدة',d:'متدرجة من السهل للصعب، بصياغة أصلية ومن غير ما نسمي المصدر.',who:'m2',room:'research',pri:'عالية',col:'doing'},
+  {id:3,t:'تجهيز قالب الصفحات المعتمد',d:'على نفس عينة التصميم المعتمدة، تنسيق نضيف وجودة عالية.',who:'m3',room:'design',pri:'متوسطة',col:'review'},
+  {id:4,t:'عينة فيديو قصيرة للاعتماد',d:'عينة الأول، والشغل الكامل بعد الموافقة.',who:'m4',room:'video',pri:'متوسطة',col:'new'},
+  {id:5,t:'كتابة أول درس على القالب',d:'على هيكل المصمم وأسئلة الباحث، ويتبعت للمدير يراجعه الأول.',who:'m5',room:'notes',pri:'عالية',col:'new'},
+  {id:6,t:'أفكار صور وأغلفة جديدة',d:'اقتراحات بصرية للمراجعة قبل التنفيذ.',who:'gem',room:'design',pri:'عادية',col:'new'},
+  {id:7,t:'مراجعة سيناريو الحلقة',d:'حوار طبيعي بالعامية المصرية، مشهد مشهد.',who:'cla',room:'video',pri:'متوسطة',col:'doing'},
+ ],
+ msgs:[
+  {room:'general',who:'m1',text:'صباح الخير يا فريق، كل واحد يأكد دوره ويبدأ في اللي عليه. اللي يستلم شغل يقول «استلمت».',time:'النهاردة'},
+  {room:'general',who:'m2',text:'استلمت، شغال على تجميع الأسئلة.',time:'النهاردة'},
+  {room:'mgmt',who:'m1',text:'المراجعة الأخيرة عندي، مفيش شغل يوصل قبل ما يعدي عليا.',time:'النهاردة'},
+  {room:'research',who:'m2',text:'الأسئلة هتتدرج سهل لصعب، وبصياغة أصلية.',time:'النهاردة'},
+  {room:'design',who:'m3',text:'القالب قرب يخلص، هبعته للمراجعة.',time:'النهاردة'},
+  {room:'video',who:'m4',text:'العينة الأول للاعتماد، بعدها الشغل الكامل.',time:'النهاردة'},
+  {room:'notes',who:'m5',text:'مستني القالب والأسئلة وأبدأ على طول.',time:'النهاردة'},
+ ],
+ act:[{ic:'🏢',text:'الشركة فتحت أبوابها، والفريق كله حاضر.',time:'دلوقتي'}]
+};
+let S;
+try{S=JSON.parse(localStorage.getItem('ai-company-v1'))||structuredClone(seed)}catch(e){S=structuredClone(seed)}
+let room='all',member='all',pri='all';
+const $=id=>document.getElementById(id);
+const mem=id=>MEMBERS.find(m=>m.id===id)||MEMBERS[0];
+const rm=id=>ROOMS.find(r=>r.id===id)||ROOMS[0];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>localStorage.setItem('ai-company-v1',JSON.stringify(S));
+const now=()=>new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)}
+function log(ic,text){S.act.unshift({ic,text,time:now()});S.act=S.act.slice(0,14)}
+function stats(){
+ const total=S.tasks.length,done=S.tasks.filter(t=>t.col==='done').length,
+ doing=S.tasks.filter(t=>t.col==='doing').length,rev=S.tasks.filter(t=>t.col==='review').length,
+ pct=total?Math.round(done/total*100):0;
+ $('stats').innerHTML=`
+  <div class="stat"><div class="n" style="color:var(--gold)">${MEMBERS.length}</div><div class="l">مساعد في الشركة</div></div>
+  <div class="stat" style="animation-delay:.06s"><div class="n" style="color:var(--blue)">${total}</div><div class="l">مهمة على اللوحة</div></div>
+  <div class="stat" style="animation-delay:.12s"><div class="n" style="color:var(--teal)">${doing}</div><div class="l">شغالة دلوقتي</div></div>
+  <div class="stat" style="animation-delay:.18s"><div class="n" style="color:var(--pink)">${rev}</div><div class="l">مستنية مراجعة المدير</div></div>
+  <div class="stat" style="animation-delay:.24s"><div class="n" style="color:var(--green)">${pct}٪</div><div class="l">نسبة الإنجاز (${done} خلصت)</div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+}
+function rooms(){
+ $('rooms').innerHTML=ROOMS.map(r=>{
+  const n=r.id==='all'?S.tasks.length:S.tasks.filter(t=>t.room===r.id).length;
+  return `<button class="room ${room===r.id?'on':''}" onclick="setRoom('${r.id}')"><span class="ic">${r.ic}</span><span>${r.name}<small>${r.desc}</small></span><span class="cnt">${n}</span></button>`}).join('');
+ $('boardRoom').textContent='— '+rm(room).name;
+ $('chatRoom').textContent='— '+(room==='all'?'اجتماع عام':rm(room).name);
+}
+function members(){
+ $('members').innerHTML=MEMBERS.map(m=>{
+  const n=S.tasks.filter(t=>t.who===m.id&&t.col!=='done').length;
+  return `<div class="member ${member===m.id?'on':''}" onclick="setMember('${m.id}')">
+   <div class="av" style="background:${m.c}">${esc(m.name[0])}</div>
+   <div><b>${esc(m.name)}</b><small>${esc(m.role)} · ${n} مهمة مفتوحة</small></div>
+   ${m.url?`<a class="open" href="${m.url}" target="_blank" rel="noopener" title="افتحه" onclick="event.stopPropagation()">↗</a>`:''}
+  </div>`}).join('');
+}
+function visible(t){
+ const q=$('q').value.trim();
+ return (room==='all'||t.room===room)&&(member==='all'||t.who===member)&&(pri==='all'||t.pri===pri)
+  &&(!q||(t.t+' '+t.d).includes(q));
+}
+function board(){
+ $('board').innerHTML=COLS.map(c=>{
+  const list=S.tasks.filter(t=>t.col===c.id&&visible(t));
+  return `<div class="col" data-col="${c.id}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,'${c.id}')">
+   <h3><span class="dot" style="background:${c.c}"></span>${c.name}<span class="cnt">${list.length}</span></h3>
+   ${list.length?list.map(card).join(''):'<div class="empty">مفيش مهام هنا<br>اسحب كارت وحطه ✋</div>'}
+  </div>`}).join('');
+}
+function card(t){
+ const m=mem(t.who),i=COLS.findIndex(c=>c.id===t.col);
+ return `<article class="task" draggable="true" ondragstart="this.classList.add('drag');event.dataTransfer.setData('text/plain','${t.id}')" ondragend="this.classList.remove('drag')">
+  <b>${esc(t.t)}</b>${t.d?`<p>${esc(t.d)}</p>`:''}
+  <div class="meta">
+   <span class="tag" style="background:${PRI[t.pri]}22;color:${PRI[t.pri]}">${t.pri}</span>
+   <span class="tag" style="background:rgba(255,255,255,.08);color:var(--mut)">${rm(t.room).ic} ${rm(t.room).name}</span>
+   <span class="who"><i style="background:${m.c}">${esc(m.name[0])}</i>${esc(m.name)}</span>
+  </div>
+  <div class="t-actions">
+   ${i>0?`<button onclick="move(${t.id},-1)">→ رجّع</button>`:''}
+   ${i<3?`<button onclick="move(${t.id},1)">قدّم ←</button>`:''}
+   <button onclick="copyBrief(${t.id})">📋 انسخ التكليف</button>
+   <button onclick="delTask(${t.id})" title="حذف">🗑</button>
+  </div></article>`;
+}
+function chat(){
+ const r=room==='all'?'general':room;
+ const list=S.msgs.filter(m=>m.room===r);
+ $('msgs').innerHTML=list.length?list.map(m=>{const a=mem(m.who);return `
+  <div class="msg"><div class="av" style="background:${a.c}">${esc(a.name[0])}</div>
+  <div class="bubble"><b>${esc(a.name)}</b> <time>${esc(m.time)}</time><p>${esc(m.text)}</p></div></div>`}).join('')
+  :'<div class="empty">الغرفة هادية… اكتب أول رسالة 💬</div>';
+ $('msgs').scrollTop=1e6;
+}
+function activity(){
+ $('activity').innerHTML=S.act.map(a=>`<div><span>${a.ic}</span><p>${esc(a.text)}</p><time>${esc(a.time)}</time></div>`).join('');
+}
+function render(){stats();rooms();members();board();chat();activity();save()}
+function setRoom(r){room=r;render()}
+function setMember(m){member=member===m?'all':m;render();if(member!=='all')toast('مهام '+mem(m).name+' بس — دوس عليه تاني للإلغاء')}
+function setP(el){pri=el.dataset.p;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el));render()}
+function move(id,d){const t=S.tasks.find(x=>x.id===id);const i=COLS.findIndex(c=>c.id===t.col)+d;
+ if(i<0||i>3)return;t.col=COLS[i].id;log('📌',`«${t.t}» بقت في: ${COLS[i].name}`);
+ toast(t.col==='done'?'✅ خلصت، عاش يا فريق':'اتنقلت لـ: '+COLS[i].name);render()}
+function drop(e,col){e.preventDefault();document.querySelectorAll('.col').forEach(c=>c.classList.remove('over'));
+ const t=S.tasks.find(x=>x.id==e.dataTransfer.getData('text/plain'));if(!t||t.col===col)return;
+ t.col=col;log('📌',`«${t.t}» بقت في: ${COLS.find(c=>c.id===col).name}`);render()}
+function delTask(id){const t=S.tasks.find(x=>x.id===id);if(!confirm('أحذف «'+t.t+'»؟'))return;
+ S.tasks=S.tasks.filter(x=>x.id!==id);log('🗑',`اتحذفت مهمة «${t.t}»`);render()}
+async function copyBrief(id){const t=S.tasks.find(x=>x.id===id);
+ const txt=`تكليف من الشركة 🏢\nالمهمة: ${t.t}\n${t.d?'التفاصيل: '+t.d+'\n':''}المسؤول: ${mem(t.who).name}\nالغرفة: ${rm(t.room).name} · الأولوية: ${t.pri}\nالمطلوب: اشتغل في دورك، وابعته للمدير يراجعه قبل ما يوصل.`;
+ try{await navigator.clipboard.writeText(txt);toast('📋 التكليف اتنسخ، الزقه للمساعد على طول')}
+ catch(e){prompt('انسخ التكليف:',txt)}}
+function sendMsg(){const v=$('msgIn').value.trim();if(!v)return;
+ const r=room==='all'?'general':room;
+ S.msgs.push({room:r,who:$('sender').value,text:v,time:now()});
+ log('💬',`${mem($('sender').value).name} كتب في ${rm(r).name}`);$('msgIn').value='';render()}
+function meeting(){room='general';
+ S.msgs.push({room:'general',who:'m1',text:'📣 اجتماع سريع يا فريق: كل واحد يقول وصل لفين، وإيه اللي واقف معاه. محدش يستنى حد، واللي يخلص يبعت للمراجعة.',time:now()});
+ log('📣','المدير دعا لاجتماع سريع');render();toast('📣 الاجتماع بدأ في غرفة الاجتماع العام');
+ document.querySelector('.lower').scrollIntoView({behavior:'smooth'})}
+function openModal(){$('modal').classList.add('open');setTimeout(()=>$('fTitle').focus(),60)}
+function closeModal(){$('modal').classList.remove('open')}
+function addTask(){const t=$('fTitle').value.trim();if(!t){toast('اكتب عنوان المهمة الأول ✍️');return}
+ S.tasks.unshift({id:Date.now(),t,d:$('fDesc').value.trim(),who:$('fWho').value,room:$('fRoom').value,pri:$('fPri').value,col:$('fCol').value});
+ log('🚀',`مهمة جديدة «${t}» اتوزعت على ${mem($('fWho').value).name}`);
+ $('fTitle').value='';$('fDesc').value='';closeModal();render();
+ toast('🚀 اتوزعت على '+mem(S.tasks[0].who).name)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+/* تعبئة القوائم */
+const mo=MEMBERS.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+$('fWho').innerHTML=mo;$('sender').innerHTML=mo;
+$('fRoom').innerHTML=ROOMS.filter(r=>r.id!=='all').map(r=>`<option value="${r.id}">${r.ic} ${r.name}</option>`).join('');
+render();
+</script>
+</body>
+</html>
