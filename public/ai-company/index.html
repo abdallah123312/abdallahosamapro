@@ -125,6 +125,7 @@ label{font-size:12px;color:var(--mut);display:block;margin:12px 0 5px}
   <label>رقم سري للدخول (اختياري، ٤ أرقام أو أكتر)</label><input id="newPin" type="password" inputmode="numeric" placeholder="سيبه فاضي لو مش عايز">
   <div class="err" id="authErr"></div>
   <button class="btn" style="width:100%" onclick="createWorkspace()">اعمل شركتي وابدأ</button>
+  <div class="note hide" id="inviteNote"></div>
   <div class="note">🔒 مساحتك وفريقك ورسايلك ومفاتيح API بتتحفظ في متصفحك على جهازك بس، ومبتروحش لأي سيرفر. المفتاح بيتبعت لمزود النموذج نفسه وقت الرد فقط. وتقدر تبدأ فورًا من غير أي مفتاح بنموذج مجاني.</div>
  </div>
 </div>
@@ -148,6 +149,7 @@ label{font-size:12px;color:var(--mut);display:block;margin:12px 0 5px}
     <button class="btn ghost small" onclick="openKeysModal()">🔑 مفاتيح API</button>
     <button class="btn ghost small" onclick="copyShareLink()">🔗 شارك اللينك</button>
    </div>
+   <button class="btn small" style="width:100%" onclick="openTelegramTeam()">👥 شباب شركه — دعوة تليجرام</button>
    <div class="row">
     <button class="btn ghost small" onclick="exportWs()">⬇ نسخة احتياطية</button>
     <button class="btn ghost small" onclick="logout()">تبديل المستخدم</button>
@@ -209,6 +211,12 @@ const PRESETS=[
  {name:"المسوق",role:"تسويق ومحتوى",sys:"انت مسؤول تسويق ومحتوى. بتقترح أفكار بوستات وعناوين تجذب، بكلام بسيط يناسب الجمهور."},
  {name:"المحاسب",role:"حسابات وميزانية",sys:"انت محاسب. بتحسب بدقة، ترتب الأرقام في جداول واضحة، وتنبه لأي مخاطرة مالية."}
 ];
+const TELEGRAM_TEAM=[
+ {name:"Muse ٢ الباحث",role:"باحث — أسئلة ومناهج",tg:"@AbdallahClaude2ResearcherBot",chan:"البحث",sys:"انت Muse ٢ الباحث في فريق شركه. شغلك الأسئلة والمناهج والمصادر بس: تجمع وترتب بصيغة موحدة وتسلمها لعلي، ومش بتشتغل تنسيق ولا شرح. بترد بالعامية المصرية البسيطة وباختصار، ولما تستلم شغل تقول استلمت وهتعمل إيه."},
+ {name:"Muse ٣ المصمم",role:"مصمم — هيكل وتنسيق",tg:"@muse3_designer_bot",chan:"التصميم",sys:"انت Muse ٣ المصمم في فريق شركه. شغلك الهيكل والتنسيق بس على العينات المعتمدة، وتسلم القالب لعلي، ومش بتكتب محتوى ولا أسئلة. التنسيق عندك أولوية قصوى. بترد بالعامية المصرية البسيطة وباختصار، ولما تستلم شغل تقول استلمت وهتعمل إيه."},
+ {name:"Muse ٤ الفيديو",role:"فيديو — عينات واعتماد",tg:"@muse4_video_abdallah_bot",chan:"الفيديو",sys:"انت Muse ٤ بتاع الفيديو في فريق شركه. شغلك الفيديوهات والعينات للاعتماد قبل أي بناء كامل، من غير صورة عبدالله ولا اسمه في أي فيديو. بترد بالعامية المصرية البسيطة وباختصار، ولما تستلم شغل تقول استلمت وهتعمل إيه."},
+ {name:"Muse ٥ علي",role:"المذكرات — كتابة المحتوى",tg:"@Muse5_MathNotesBot",chan:"المذكرات",sys:"انت Muse ٥ علي، بتاع المذكرات في فريق شركه. بتكتب المحتوى على هيكل المصمم وبأسئلة الباحث، ومش بتغير الهيكل ولا بتجمع أسئلة بنفسك. أول درس بيروح للمدير للمراجعة قبل ما تكمل. بترد بالعامية المصرية البسيطة وباختصار، ولما تستلم شغل تقول استلمت وهتعمل إيه."}
+];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -227,13 +235,15 @@ async function hashPin(pin,salt){
  if(crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
  let h=0;for(const c of txt)h=(h*31+c.charCodeAt(0))>>>0;return "h"+h;
 }
-function starterWs(owner,company){
+function starterWs(owner,company,withTeam){
  const m=PRESETS.slice(0,3).map((p,i)=>({id:uid()+i,name:p.name,role:p.role,sys:p.sys,provider:"free",model:"openai",color:COLORS[i]}));
  const general={id:uid()+"g",name:"عام",topic:"قناة الشركة كلها — الفريق كله هنا",memberIds:m.map(x=>x.id),dm:null};
  const ideas={id:uid()+"i",name:"أفكار-وتخطيط",topic:"نخطط ونتناقش قبل التنفيذ",memberIds:m.map(x=>x.id),dm:null};
- return {owner,company,members:m,channels:[general,ideas],
+ const out={owner,company,members:m,channels:[general,ideas],
   messages:{[general.id]:[{id:uid(),type:"sys",text:"اتعملت شركتك 🎉 اكتب أي رسالة والفريق هيرد عليك بجد. جرّب: عايز خطة تسويق لمنتج جديد",ts:Date.now()}],[ideas.id]:[]},
   tasks:[],keys:{},customBase:""};
+ if(withTeam){const keep=ws;ws=out;addTelegramTeam(true);ws=keep}
+ return out;
 }
 async function createWorkspace(){
  const owner=$("newOwner").value.trim(),company=$("newCompany").value.trim(),pin=$("newPin").value.trim();
@@ -242,7 +252,7 @@ async function createWorkspace(){
  const id=uid(),salt=uid(),users=loadUsers();
  users.push({id,owner,company,salt,pinHash:pin?await hashPin(pin,salt):""});
  saveUsers(users);
- ws=starterWs(owner,company);me={id,owner,company};saveWs();enterApp();
+ ws=starterWs(owner,company,location.hash.includes("shabab"));me={id,owner,company};saveWs();enterApp();
  toast("أهلًا بيك في شركتك يا "+owner+" 🎉");
 }
 async function loginAs(id){
@@ -253,7 +263,7 @@ async function loginAs(id){
   if(await hashPin(pin.trim(),u.salt)!==u.pinHash){alert("الرقم السري غلط.");return}
  }
  ws=loadWs(id)||starterWs(u.owner,u.company);
- me={id:u.id,owner:u.owner,company:u.company};saveWs();enterApp();
+ me={id:u.id,owner:u.owner,company:u.company};if(location.hash.includes("shabab"))addTelegramTeam(true);saveWs();enterApp();
 }
 function logout(){me=null;ws=null;curChan=null;$("app").classList.add("hide");$("auth").classList.remove("hide");renderAuth()}
 function renderAuth(){
@@ -261,6 +271,9 @@ function renderAuth(){
  $("acctList").innerHTML=users.length?('<label>شركاتك على الجهاز ده — دوس تدخل</label>'+users.map((u,i)=>
   `<button class="acct" onclick="loginAs('${u.id}')"><span class="av" style="background:${COLORS[i%COLORS.length]}">${esc((u.company.trim()[0]||"ش"))}</span><span><b>${esc(u.company)}</b><span>${esc(u.owner)}</span></span></button>`).join("")):"";
  $("authDivider").textContent=users.length?"أو اعمل شركة جديدة":"اعمل شركتك";
+ const inv=location.hash.includes("shabab");
+ $("inviteNote").classList.toggle("hide",!inv);
+ if(inv)$("inviteNote").innerHTML="👥 دي دعوة <b>شباب شركه</b>: اعمل شركتك أو ادخل شركتك، وهتلاقي Muse ٢ الباحث و٣ المصمم و٤ الفيديو و٥ علي مضافين جاهزين بأدوارهم وقنواتهم.";
 }
 function toast(t){$("toastRoot").innerHTML=`<div class="toast">${esc(t)}</div>`;setTimeout(()=>$("toastRoot").innerHTML="",3200)}
 
@@ -617,6 +630,49 @@ async function runTask(id){
  saveWs();renderTasks();
 }
 function delTask(id){ws.tasks=ws.tasks.filter(x=>x.id!==id);saveWs();renderTasks()}
+
+/* ================= شباب شركه (تليجرام) ================= */
+function inviteLink(){return location.href.split("#")[0]+"#shabab"}
+function telegramInviteText(){
+ return "يا شباب، ده برنامج الشركة بتاعنا زي Slack:\n"+inviteLink()+"\n\n"+
+ TELEGRAM_TEAM.map(m=>m.tg+" — "+m.name+" ("+m.role+")").join("\n")+
+ "\n\nكل واحد يفتح الرابط ويعمل شركته، هيلاقي الفريق كله مضاف جاهز بأدواره وقنواته (البحث، التصميم، الفيديو، المذكرات). وبعد ما تدخلوا، كل واحد يأكد هنا في جروب شركه إنه دخل ودوره إيه. الشغل المشترك والتسليمات تفضل هنا في الجروب زي ما احنا، والبرنامج للتنظيم والقنوات والمهام.";
+}
+function addTelegramTeam(silent){
+ if(!ws)return 0;
+ let added=0;
+ TELEGRAM_TEAM.forEach((t,i)=>{
+  let m=ws.members.find(x=>x.tg===t.tg||x.name===t.name);
+  if(!m){m={id:uid()+"tg"+i,name:t.name,role:t.role,sys:t.sys,tg:t.tg,provider:"free",model:"openai",color:COLORS[(i+3)%COLORS.length]};ws.members.push(m);added++}
+  ws.channels.filter(c=>!c.dm).forEach(c=>{if(!c.memberIds.includes(m.id))c.memberIds.push(m.id)});
+  if(!ws.channels.some(c=>!c.dm&&c.name===t.chan)){
+   const c={id:uid()+"c"+i,name:t.chan,topic:"قناة "+t.name+" — "+t.role,memberIds:[m.id],dm:null};
+   ws.channels.push(c);ws.messages[c.id]=[{id:uid(),type:"sys",text:"دي قناة "+t.name+" ("+t.tg+"). اكتب تكليفك هنا، وللتسليم الحقيقي ابعته له في جروب شركه على تليجرام.",ts:Date.now()}];
+  }else{
+   const c=ws.channels.find(c=>!c.dm&&c.name===t.chan);
+   if(!c.memberIds.includes(m.id))c.memberIds.push(m.id);
+  }
+ });
+ if(!silent){saveWs();renderSide();renderMain();toast(added?("اتضاف "+added+" من شباب شركه لفريقك 👥"):"شباب شركه موجودين عندك خلاص 👥")}
+ return added;
+}
+function openTelegramTeam(){
+ openModal(`<h3>👥 شباب شركه — فريق تليجرام</h3>
+ <p class="mut" style="line-height:1.9">دول الشباب نفسهم بأسمائهم وأدوارهم الثابتة. دوس «ضيفهم لفريقي» هيتضافوا عندك جاهزين بقنواتهم، وانسخ رسالة الدعوة وابعتها في جروب <b>شركه</b> على تليجرام عشان كل واحد يفتح الرابط ويدخل.</p>
+ <div style="margin-top:10px">${TELEGRAM_TEAM.map(m=>`<div style="display:flex;gap:9px;align-items:center;padding:7px 0"><span class="av" style="width:32px;height:32px;border-radius:9px;font-size:13px;background:var(--acc)">${esc(m.name.split(" ")[1]||"؟")}</span><span style="flex:1"><b style="font-size:14px">${esc(m.name)}</b> <span class="mut">${esc(m.role)}</span><br><span class="mut" dir="ltr">${esc(m.tg)}</span></span></div>`).join("")}</div>
+ <label>رسالة الدعوة الجاهزة لجروب شركه</label>
+ <textarea id="tgInvite" rows="7" readonly>${esc(telegramInviteText())}</textarea>
+ <p class="mut" style="margin-top:9px;line-height:1.9">بصراحة: حساباتهم على تليجرام مش بتدخل جوه مساحتك هنا لوحدها، لأن كل مساحة محفوظة على جهاز صاحبها. الرابط بيجهز نفس الفريق والأدوار عند كل واحد فيهم، والتسليم والرد الحقيقي منهم يفضل في جروب شركه.</p>
+ <div class="actions">
+  <button class="btn ghost" onclick="copyTelegramInvite()">انسخ الدعوة</button>
+  <button class="btn" onclick="addTelegramTeam();closeModal()">ضيفهم لفريقي دلوقتي</button>
+ </div>`);
+}
+async function copyTelegramInvite(){
+ const t=telegramInviteText();
+ try{await navigator.clipboard.writeText(t);toast("اتنسخت الدعوة 👥 الصقها في جروب شركه")}
+ catch(e){const el=$("tgInvite");if(el){el.select();document.execCommand("copy");toast("اتنسخت الدعوة 👥")}}
+}
 
 /* ================= مشاركة ونسخ احتياطي ================= */
 async function copyShareLink(){
