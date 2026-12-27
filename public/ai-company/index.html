@@ -3,399 +3,636 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الشركة — مكتب المساعدين</title>
-<meta name="description" content="كل المساعدين في مكان واحد: غرف، مهام، توزيع شغل، ومتابعة.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<title>شركتي AI — فريقك في مكان واحد</title>
+<meta name="description" content="اعمل شركتك الخاصة: قنوات زي Slack، أعضاء AI بأدوار بيردوا بجد، وكل مستخدم بمساحته ومفاتيحه لوحده.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{
- --bg:#070b14;--bg2:#0b1220;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.07);
- --line:rgba(255,255,255,.09);--txt:#f2f5fb;--mut:#93a1b8;--gold:#f5b93f;--gold2:#ffdf8e;
- --teal:#2dd4bf;--vio:#8b7cf6;--pink:#f472b6;--blue:#38bdf8;--green:#34d399;--red:#fb7185;
- --r:18px;--shadow:0 24px 60px rgba(0,0,0,.45)}
-html{scroll-behavior:smooth}
-body{font-family:'Tajawal','Cairo',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
-h1,h2,h3,.font-h{font-family:'Cairo',sans-serif}
-::selection{background:var(--gold);color:#111}
-::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#26324a;border-radius:99px}::-webkit-scrollbar-track{background:transparent}
-/* خلفية حية */
-.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none;z-index:0;animation:float 16s ease-in-out infinite alternate}
-.orb.a{width:520px;height:520px;background:#123a5e;top:-180px;left:-120px}
-.orb.b{width:460px;height:460px;background:#4a3205;bottom:-200px;right:-100px;animation-delay:-6s}
-.orb.c{width:340px;height:340px;background:#2a1b5e;top:40%;left:45%;animation-delay:-11s;opacity:.35}
-@keyframes float{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,50px) scale(1.12)}}
-.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%)}
-.wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:22px 20px 60px}
-/* الهيدر */
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 22px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(14px);box-shadow:var(--shadow);animation:rise .7s cubic-bezier(.2,.9,.3,1) both}
-.logo{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-size:30px;background:linear-gradient(140deg,var(--gold),#d98a12);box-shadow:0 12px 30px rgba(245,185,63,.35);animation:pulseGlow 3s ease-in-out infinite}
-@keyframes pulseGlow{0%,100%{box-shadow:0 12px 30px rgba(245,185,63,.35)}50%{box-shadow:0 12px 42px rgba(245,185,63,.6)}}
-header h1{font-size:clamp(22px,3.4vw,32px);font-weight:900;letter-spacing:-.5px}
-header h1 .gold{background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
-@keyframes shine{to{background-position:200% 0}}
-header p{color:var(--mut);font-size:14.5px;margin-top:2px}
-.h-actions{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
-.btn{border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:14.5px;padding:12px 20px;border-radius:13px;transition:.22s;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
-.btn:active{transform:scale(.96)}
-.btn-gold{background:linear-gradient(140deg,var(--gold),#e09a17);color:#1a1205;box-shadow:0 10px 26px rgba(245,185,63,.3)}
-.btn-gold:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(245,185,63,.45)}
-.btn-ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
-.btn-ghost:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
-/* إحصائيات */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(10px);transition:.25s}
-.stat:hover{transform:translateY(-4px);border-color:rgba(245,185,63,.4)}
-.stat .n{font-family:'Cairo';font-size:34px;font-weight:900;line-height:1}
-.stat .l{color:var(--mut);font-size:13.5px;margin-top:6px;font-weight:600}
-.bar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .8s cubic-bezier(.2,.9,.3,1)}
-@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-/* تخطيط */
-.layout{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
-@media(max-width:980px){.layout{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(12px);box-shadow:var(--shadow);animation:rise .7s .1s both}
-.panel h2{font-size:18px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:9px}
-.side{position:sticky;top:18px;display:grid;gap:18px}
-@media(max-width:980px){.side{position:static}}
-/* غرف */
-.room{width:100%;text-align:right;background:transparent;border:1px solid transparent;color:var(--txt);font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:14px;transition:.2s;font-size:15px;font-weight:700}
-.room:hover{background:var(--card2)}
-.room.on{background:linear-gradient(135deg,rgba(245,185,63,.16),rgba(245,185,63,.04));border-color:rgba(245,185,63,.45)}
-.room .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--card2);flex:none}
-.room small{display:block;color:var(--mut);font-weight:500;font-size:12px;margin-top:1px}
-.room .cnt{margin-inline-start:auto;background:rgba(255,255,255,.09);border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:800}
-/* أعضاء */
-.member{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:14px;transition:.2s;cursor:pointer;border:1px solid transparent}
-.member:hover{background:var(--card2)}
-.member.on{border-color:rgba(45,212,191,.5);background:rgba(45,212,191,.07)}
-.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:'Cairo';font-weight:900;font-size:17px;color:#0b0f18;flex:none;position:relative}
-.av::after{content:'';position:absolute;bottom:0;inset-inline-end:0;width:12px;height:12px;border-radius:50%;background:var(--green);border:2.5px solid var(--bg2)}
-.member b{font-size:15px;display:block}
-.member small{color:var(--mut);font-size:12.5px}
-.member .open{margin-inline-start:auto;color:var(--mut);text-decoration:none;font-size:17px;padding:6px;border-radius:9px;transition:.2s}
-.member .open:hover{color:var(--gold);background:rgba(245,185,63,.12)}
-/* بحث وفلاتر */
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.search{flex:1;min-width:200px;position:relative}
-.search input{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:13px 42px 13px 14px;font-family:inherit;font-size:15px;outline:none;transition:.2s}
-.search input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,185,63,.14)}
-.search span{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);opacity:.6}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--mut);font-family:inherit;font-weight:700;font-size:13.5px;padding:11px 16px;border-radius:99px;cursor:pointer;transition:.2s}
-.chip:hover{color:var(--txt)}
-.chip.on{background:var(--gold);color:#1a1205;border-color:var(--gold)}
-/* كانبان */
-.board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-@media(max-width:1200px){.board{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:620px){.board{grid-template-columns:1fr}}
-.col{background:rgba(255,255,255,.028);border:1px solid var(--line);border-radius:20px;padding:14px;min-height:300px;transition:.2s}
-.col.over{border-color:var(--gold);background:rgba(245,185,63,.06);transform:scale(1.012)}
-.col h3{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:13px}
-.dot{width:10px;height:10px;border-radius:50%}
-.col h3 .cnt{margin-inline-start:auto;color:var(--mut);font-size:13px;background:rgba(255,255,255,.07);padding:1px 10px;border-radius:99px}
-.task{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:11px;cursor:grab;transition:.22s;animation:rise .5s both}
-.task:hover{transform:translateY(-3px) rotate(-.3deg);border-color:rgba(245,185,63,.45);box-shadow:0 16px 34px rgba(0,0,0,.4)}
-.task.drag{opacity:.4;transform:rotate(2deg) scale(.97)}
-.task b{font-size:15.5px;line-height:1.5;display:block}
-.task p{color:var(--mut);font-size:13px;line-height:1.65;margin-top:5px}
-.meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}
-.tag{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:99px}
-.who{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mut)}
-.who i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900;color:#0b0f18}
-.t-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.t-actions button{flex:1;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--mut);font-family:inherit;font-weight:700;font-size:12.5px;padding:8px 4px;border-radius:10px;cursor:pointer;transition:.18s}
-.t-actions button:hover{color:var(--gold);border-color:rgba(245,185,63,.5)}
-.empty{color:var(--mut);text-align:center;padding:34px 10px;font-size:14px;border:1.5px dashed rgba(255,255,255,.12);border-radius:14px}
-/* شات الغرفة + نشاط */
-.lower{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:18px}
-@media(max-width:980px){.lower{grid-template-columns:1fr}}
-.msgs{display:grid;gap:12px;max-height:360px;overflow:auto;padding-inline-end:4px}
-.msg{display:flex;gap:11px;animation:rise .45s both}
-.msg .av{width:38px;height:38px;font-size:14px}
-.msg .av::after{display:none}
-.bubble{background:var(--card2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:11px 14px;max-width:88%}
-.bubble b{font-size:13.5px;color:var(--gold2)}
-.bubble p{font-size:14.5px;line-height:1.7;margin-top:2px}
-.bubble time{font-size:11px;color:var(--mut)}
-.send{display:flex;gap:9px;margin-top:15px}
-.send input,.send select{background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:13px;font-family:inherit;font-size:14.5px;outline:none}
-.send input{flex:1;min-width:0}
-.send input:focus,.send select:focus{border-color:var(--gold)}
-.act{display:grid;gap:0}
-.act div{display:flex;gap:11px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.055);font-size:14px;line-height:1.6;animation:rise .4s both}
-.act div:last-child{border:0}
-.act span{flex:none}
-.act time{margin-inline-start:auto;color:var(--mut);font-size:11.5px;white-space:nowrap}
-/* مودال */
-.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:18px;background:rgba(3,6,12,.72);backdrop-filter:blur(8px)}
-.modal.open{display:grid}
-.sheet{width:min(560px,100%);background:linear-gradient(165deg,#131c2e,#0b1220);border:1px solid rgba(245,185,63,.3);border-radius:24px;padding:26px;box-shadow:var(--shadow);animation:pop .38s cubic-bezier(.2,1.4,.4,1) both;max-height:92vh;overflow:auto}
-@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:none}}
-.sheet h2{font-size:22px;font-weight:900;margin-bottom:4px}
-.sheet .sub{color:var(--mut);font-size:14px;margin-bottom:18px}
-label{display:block;font-weight:800;font-size:13.5px;margin:14px 0 7px;color:var(--gold2)}
-.sheet input,.sheet textarea,.sheet select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:13px;font-family:inherit;font-size:15px;outline:none;transition:.2s}
-.sheet input:focus,.sheet textarea:focus,.sheet select:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,185,63,.13)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:520px){.row2{grid-template-columns:1fr}}
-.sheet .foot{display:flex;gap:10px;margin-top:22px}
-.sheet .foot .btn{flex:1;justify-content:center}
-/* توست */
-.toast{position:fixed;bottom:26px;inset-inline-start:50%;transform:translate(50%,90px);z-index:60;background:linear-gradient(140deg,#1c2942,#111a2c);border:1px solid rgba(245,185,63,.5);color:var(--txt);font-weight:800;font-size:15px;padding:15px 24px;border-radius:16px;box-shadow:var(--shadow);transition:.45s cubic-bezier(.2,1.3,.4,1);max-width:92vw;text-align:center}
-.toast.show{transform:translate(50%,0)}
-footer{text-align:center;color:var(--mut);font-size:13px;margin-top:34px;line-height:1.9}
+:root{--bg:#0d1117;--side:#11161f;--card:#161c26;--card2:#1c2431;--line:#242e3d;--txt:#eef2f7;--mut:#8b98ab;--acc:#f5b93f;--acc2:#2dd4bf;--red:#fb7185;--r:14px}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;color:var(--txt);background:#0b0f16;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+label{font-size:12px;color:var(--mut);display:block;margin:12px 0 5px}
+.btn{background:var(--acc);color:#171106;font-weight:800;border-radius:11px;padding:10px 18px;font-size:14px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line);font-weight:600}
+.btn.small{padding:6px 12px;font-size:12px;border-radius:9px}
+.btn.danger{background:#3a1620;color:var(--red)}
+.btn:disabled{opacity:.5;cursor:wait}
+.mut{color:var(--mut);font-size:12px}
+.hide{display:none!important}
+#auth{height:100%;overflow-y:auto;display:grid;place-items:center;padding:20px;background:radial-gradient(700px 400px at 80% -10%,#2a2008,transparent),radial-gradient(700px 400px at 10% 110%,#07302a,transparent),var(--bg)}
+.auth-box{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+.auth-box .logo{width:54px;height:54px;border-radius:15px;background:linear-gradient(140deg,var(--acc),#d98a12);display:grid;place-items:center;font-size:27px;margin-bottom:14px}
+.auth-box h1{font-size:26px;margin-bottom:6px}
+.auth-box p{color:var(--mut);font-size:14px;line-height:1.7}
+.acct{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:10px}
+.acct:hover{border-color:var(--acc)}
+.av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#10131a;flex:none;font-size:16px}
+.acct b{display:block;font-size:15px}.acct span{color:var(--mut);font-size:12px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:12px;margin:20px 0 4px}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.note{background:#0b0f16;border:1px dashed var(--line);border-radius:12px;padding:11px 13px;font-size:12px;color:var(--mut);line-height:1.8;margin-top:16px}
+.err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
+#app{height:100%;display:flex}
+#side{width:272px;flex:none;background:var(--side);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side-head{padding:16px;border-bottom:1px solid var(--line)}
+.side-head h2{font-size:18px;display:flex;align-items:center;gap:9px}
+.side-head .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--acc),#d98a12);display:grid;place-items:center;font-size:18px}
+.side-scroll{flex:1;overflow-y:auto;padding:12px 10px;min-height:0}
+.side-sec{display:flex;align-items:center;justify-content:space-between;color:var(--mut);font-size:12px;font-weight:700;padding:14px 8px 6px}
+.side-sec button{color:var(--mut);font-size:17px;line-height:1;padding:2px 7px;border-radius:7px}
+.side-sec button:hover{background:var(--card2);color:var(--txt)}
+.chan{display:flex;align-items:center;gap:8px;width:100%;text-align:right;padding:8px 10px;border-radius:9px;color:#c6d0de;font-size:14px}
+.chan:hover{background:var(--card)}
+.chan.on{background:var(--card2);color:#fff;font-weight:700}
+.chan .hash{color:var(--mut);font-weight:900}
+.member{display:flex;align-items:center;gap:9px;width:100%;text-align:right;padding:7px 9px;border-radius:9px}
+.member:hover{background:var(--card)}
+.member .av{width:32px;height:32px;border-radius:9px;font-size:13px}
+.member b{font-size:13px;display:block}
+.member span{color:var(--mut);font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:165px}
+.dot{width:8px;height:8px;border-radius:50%;background:#34d399;flex:none}
+.side-foot{padding:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.side-foot .row{display:flex;gap:8px}.side-foot .row .btn{flex:1}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#topbar{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);background:var(--side)}
+#topbar h3{font-size:17px}
+#topbar .topic{color:var(--mut);font-size:12px}
+#menuBtn{display:none;font-size:20px;padding:4px 8px}
+#msgs{flex:1;overflow-y:auto;padding:20px 18px;min-height:0}
+.msg{display:flex;gap:11px;margin-bottom:18px;max-width:860px}
+.msg .av{width:38px;height:38px;border-radius:11px;font-size:14px}
+.msg .body{min-width:0;flex:1}
+.msg .meta{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.msg .meta b{font-size:14px}
+.msg .meta time{color:var(--mut);font-size:11px}
+.msg .tag{color:var(--mut);font-size:10px;border:1px solid var(--line);border-radius:99px;padding:1px 7px}
+.msg .text{font-size:14.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word;margin-top:2px}
+.msg.me .text{background:var(--card2);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:9px 13px;display:inline-block}
+.msg.sys{justify-content:center}
+.msg.sys .text{color:var(--mut);font-size:12px;background:var(--card);border-radius:99px;padding:5px 14px}
+.typing{display:flex;gap:11px;align-items:center;color:var(--mut);font-size:13px;margin-bottom:18px}
+.typing .dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mut);margin:0 1px;animation:bl 1s infinite}
+.typing .dots i:nth-child(2){animation-delay:.15s}.typing .dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+.empty{text-align:center;color:var(--mut);padding:60px 20px;line-height:2}
+.empty .big{font-size:44px}
+#composer{border-top:1px solid var(--line);padding:12px 18px 16px;background:var(--side)}
+.comp-box{display:flex;gap:10px;align-items:flex-end}
+#input{flex:1;resize:none;max-height:140px;min-height:46px;line-height:1.6}
+.comp-tools{display:flex;align-items:center;gap:10px;margin-top:9px;flex-wrap:wrap}
+.comp-tools select{width:auto;padding:6px 10px;font-size:12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:12px;color:#c6d0de}
+.chip:hover{border-color:var(--acc);color:#fff}
+#tasksView{flex:1;overflow-y:auto;padding:20px 18px;min-height:0}
+.task{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:12px;max-width:860px}
+.task h4{font-size:15px;margin-bottom:5px}
+.task .res{white-space:pre-wrap;font-size:13.5px;line-height:1.8;background:#0b0f16;border-radius:11px;padding:11px 13px;margin-top:11px}
+.task .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:11px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:16px;z-index:50}
+.modal-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(520px,100%);max-height:92vh;overflow-y:auto}
+.modal-box h3{font-size:18px;margin-bottom:4px}
+.modal-box .actions{display:flex;gap:10px;margin-top:20px}
+.modal-box .actions .btn{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.keyrow{background:#0b0f16;border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:12px}
+.keyrow .kh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.keyrow b{font-size:14px}
+.keyrow a{color:var(--acc2);font-size:12px}
+.toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:#1f2937;border:1px solid var(--line);color:#fff;border-radius:12px;padding:11px 18px;font-size:13px;z-index:99;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+@media(max-width:760px){
+ #side{position:fixed;inset:0 auto 0 0;z-index:40;transform:translateX(-105%);transition:transform .22s;width:280px}
+ #side.open{transform:none;box-shadow:0 0 60px rgba(0,0,0,.6)}
+ #menuBtn{display:block}
+ .grid2{grid-template-columns:1fr}
+ #msgs{padding:16px 13px}
+}
 </style>
 </head>
 <body>
-<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="grid-bg"></div>
-<div class="wrap">
 
-<header>
- <div class="logo">🏢</div>
- <div>
-  <h1>الشركة <span class="gold">— مكتب المساعدين</span></h1>
-  <p>كل المساعدين في مكان واحد: غرف، مهام، توزيع شغل، ومتابعة لحظة بلحظة.</p>
+<div id="auth">
+ <div class="auth-box">
+  <div class="logo">🏢</div>
+  <h1>شركتي AI</h1>
+  <p>مكانك الخاص زي Slack: قنوات، وفريق AI بأدوار بيرد عليك بجد من النماذج. كل مستخدم بمساحته ومفاتيحه وفريقه لوحده — ابعت اللينك لأي حد يعمل شركته هو.</p>
+  <div id="acctList"></div>
+  <div class="divider" id="authDivider">أو اعمل شركتك</div>
+  <label>اسمك</label><input id="newOwner" placeholder="مثال: عبدالله">
+  <label>اسم الشركة</label><input id="newCompany" placeholder="مثال: شركة النخبة">
+  <label>رقم سري للدخول (اختياري، ٤ أرقام أو أكتر)</label><input id="newPin" type="password" inputmode="numeric" placeholder="سيبه فاضي لو مش عايز">
+  <div class="err" id="authErr"></div>
+  <button class="btn" style="width:100%" onclick="createWorkspace()">اعمل شركتي وابدأ</button>
+  <div class="note">🔒 مساحتك وفريقك ورسايلك ومفاتيح API بتتحفظ في متصفحك على جهازك بس، ومبتروحش لأي سيرفر. المفتاح بيتبعت لمزود النموذج نفسه وقت الرد فقط. وتقدر تبدأ فورًا من غير أي مفتاح بنموذج مجاني.</div>
  </div>
- <div class="h-actions">
-  <button class="btn btn-ghost" onclick="meeting()">📣 اجتماع سريع</button>
-  <button class="btn btn-gold" onclick="openModal()">＋ مهمة جديدة</button>
- </div>
-</header>
+</div>
 
-<section class="stats" id="stats"></section>
-
-<div class="layout">
- <aside class="side">
-  <div class="panel">
-   <h2>🚪 الغرف</h2>
-   <div id="rooms"></div>
+<div id="app" class="hide">
+ <aside id="side">
+  <div class="side-head">
+   <h2><span class="logo">🏢</span><span id="companyName"></span></h2>
+   <div class="mut" id="ownerLine" style="margin-top:5px"></div>
   </div>
-  <div class="panel">
-   <h2>👥 الفريق</h2>
-   <div id="members"></div>
-   <p style="color:var(--mut);font-size:12.5px;margin-top:12px;line-height:1.7">دوس على أي عضو لفلترة مهامه، وعلى ↗ لفتحه في مكانه.</p>
+  <div class="side-scroll">
+   <div class="side-sec"><span>القنوات</span><button title="قناة جديدة" onclick="openChannelModal()">＋</button></div>
+   <div id="chanList"></div>
+   <div class="side-sec"><span>فريق AI</span><button title="عضو جديد" onclick="openMemberModal()">＋</button></div>
+   <div id="memberList"></div>
+   <div class="side-sec"><span>الشغل</span></div>
+   <button class="chan" id="tasksBtn" onclick="showTasks()"><span class="hash">✓</span> المهام</button>
+  </div>
+  <div class="side-foot">
+   <div class="row">
+    <button class="btn ghost small" onclick="openKeysModal()">🔑 مفاتيح API</button>
+    <button class="btn ghost small" onclick="copyShareLink()">🔗 شارك اللينك</button>
+   </div>
+   <div class="row">
+    <button class="btn ghost small" onclick="exportWs()">⬇ نسخة احتياطية</button>
+    <button class="btn ghost small" onclick="logout()">تبديل المستخدم</button>
+   </div>
   </div>
  </aside>
 
- <main>
-  <div class="panel">
-   <h2>📋 لوحة الشغل <span id="boardRoom" style="color:var(--gold);font-size:15px"></span></h2>
-   <div class="tools">
-    <div class="search"><span>🔎</span><input id="q" placeholder="دوّر في المهام…" oninput="render()"></div>
-    <button class="chip on" data-p="all" onclick="setP(this)">الكل</button>
-    <button class="chip" data-p="عالية" onclick="setP(this)">🔴 عالية</button>
-    <button class="chip" data-p="متوسطة" onclick="setP(this)">🟡 متوسطة</button>
-    <button class="chip" data-p="عادية" onclick="setP(this)">🟢 عادية</button>
+ <main id="main">
+  <div id="topbar">
+   <button id="menuBtn" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+   <div style="min-width:0">
+    <h3 id="chanTitle"></h3>
+    <div class="topic" id="chanTopic"></div>
    </div>
-   <div class="board" id="board"></div>
-   <p style="color:var(--mut);font-size:12.5px;margin-top:14px">💡 اسحب أي كارت لعمود تاني، أو استخدم أزرار النقل. «انسخ التكليف» بيجهز نص المهمة تلزقه للمساعد على طول.</p>
+   <div style="margin-right:auto;display:flex;gap:8px" id="topActions"></div>
   </div>
 
-  <div class="lower">
-   <div class="panel">
-    <h2>💬 كلام الغرفة <span id="chatRoom" style="color:var(--gold);font-size:15px"></span></h2>
-    <div class="msgs" id="msgs"></div>
-    <div class="send">
-     <select id="sender"></select>
-     <input id="msgIn" placeholder="اكتب رسالة للفريق…" onkeydown="if(event.key==='Enter')sendMsg()">
-     <button class="btn btn-gold" onclick="sendMsg()">ابعت</button>
-    </div>
+  <div id="msgs"></div>
+  <div id="tasksView" class="hide"></div>
+
+  <div id="composer">
+   <div class="comp-box">
+    <textarea id="input" rows="1" placeholder="اكتب رسالة… واذكر عضو بـ @اسمه لو عايز حد معين يرد"></textarea>
+    <button class="btn" id="sendBtn" onclick="sendMsg()">ابعت</button>
    </div>
-   <div class="panel">
-    <h2>⚡ آخر النشاط</h2>
-    <div class="act" id="activity"></div>
+   <div class="comp-tools">
+    <span class="mut">مين يرد؟</span>
+    <select id="replyMode">
+     <option value="all">الفريق اللي في القناة كله</option>
+     <option value="first">أول عضو بس</option>
+     <option value="mention">اللي أذكره بـ @ بس</option>
+    </select>
+    <span class="mut">المجاني بيرد واحد كل ~٤٥ ثانية — مفتاح Gemini أو Groq المجاني بيخلي الفريق يرد بسرعة</span><span id="mentionChips" style="display:flex;gap:6px;flex-wrap:wrap"></span>
    </div>
   </div>
  </main>
 </div>
 
-<footer>الشركة شغالة من متصفحك — مهامك ورسايلك محفوظة على جهازك.<br>كل واحد في دوره، والمدير يراجع قبل ما الشغل يوصل.</footer>
-</div>
-
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
- <div class="sheet">
-  <h2>＋ مهمة جديدة</h2>
-  <p class="sub">اكتب الشغلانة، ووزّعها على صاحبها في غرفتها.</p>
-  <label>عنوان المهمة</label>
-  <input id="fTitle" placeholder="مثال: تجهيز أسئلة درس جديد">
-  <label>التفاصيل</label>
-  <textarea id="fDesc" rows="3" placeholder="المطلوب بالظبط، والجودة المتوقعة…"></textarea>
-  <div class="row2">
-   <div><label>المسؤول</label><select id="fWho"></select></div>
-   <div><label>الغرفة</label><select id="fRoom"></select></div>
-  </div>
-  <div class="row2">
-   <div><label>الأولوية</label><select id="fPri"><option>عالية</option><option selected>متوسطة</option><option>عادية</option></select></div>
-   <div><label>الحالة</label><select id="fCol"><option value="new">جديدة</option><option value="doing">شغالة</option><option value="review">مراجعة</option><option value="done">خلصت</option></select></div>
-  </div>
-  <div class="foot">
-   <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
-   <button class="btn btn-gold" onclick="addTask()">وزّع المهمة 🚀</button>
-  </div>
- </div>
-</div>
-<div class="toast" id="toast"></div>
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
 
 <script>
-const MEMBERS=[
- {id:'m1',name:'Muse ١ — المدير',role:'إدارة ومراجعة أخيرة',c:'#f5b93f',url:''},
- {id:'m2',name:'Muse ٢ — الباحث',role:'أسئلة ومناهج',c:'#2dd4bf',url:''},
- {id:'m3',name:'Muse ٣ — المصمم',role:'هيكل وتنسيق',c:'#f472b6',url:''},
- {id:'m4',name:'Muse ٤ — الفيديو',role:'فيديوهات وعينات',c:'#38bdf8',url:''},
- {id:'m5',name:'Muse ٥ — علي',role:'كتابة المذكرات',c:'#a78bfa',url:''},
- {id:'gem',name:'Gemini',role:'بحث وصور وأفكار',c:'#60a5fa',url:'https://gemini.google.com'},
- {id:'cla',name:'Claude',role:'إخراج وكتابة',c:'#fb923c',url:'https://claude.ai'},
- {id:'gpt',name:'GPT',role:'مساعد عام',c:'#34d399',url:'https://chatgpt.com'},
- {id:'ds',name:'DeepSeek',role:'تحليل وبرمجة',c:'#818cf8',url:'https://chat.deepseek.com'},
-];
-const ROOMS=[
- {id:'all',name:'كل الشركة',desc:'كل الغرف مع بعض',ic:'🏢'},
- {id:'mgmt',name:'غرفة الإدارة',desc:'توزيع ومراجعة',ic:'🧭'},
- {id:'research',name:'غرفة البحث',desc:'أسئلة ومناهج',ic:'🔎'},
- {id:'design',name:'غرفة التصميم',desc:'هيكل وتنسيق',ic:'🎨'},
- {id:'video',name:'غرفة الفيديو',desc:'مونتاج وعينات',ic:'🎬'},
- {id:'notes',name:'غرفة المذكرات',desc:'كتابة المحتوى',ic:'📚'},
- {id:'general',name:'اجتماع عام',desc:'كلام الفريق كله',ic:'☕'},
-];
-const COLS=[{id:'new',name:'جديدة',c:'#38bdf8'},{id:'doing',name:'شغالة',c:'#f5b93f'},{id:'review',name:'مراجعة المدير',c:'#f472b6'},{id:'done',name:'خلصت ✅',c:'#34d399'}];
-const PRI={'عالية':'#fb7185','متوسطة':'#f5b93f','عادية':'#34d399'};
-const seed={
- tasks:[
-  {id:1,t:'توزيع شغل الأسبوع على الفريق',d:'كل واحد في دوره، وأمر محدد لكل مهمة.',who:'m1',room:'mgmt',pri:'عالية',col:'doing'},
-  {id:2,t:'تجميع أسئلة الوحدة الجديدة',d:'متدرجة من السهل للصعب، بصياغة أصلية ومن غير ما نسمي المصدر.',who:'m2',room:'research',pri:'عالية',col:'doing'},
-  {id:3,t:'تجهيز قالب الصفحات المعتمد',d:'على نفس عينة التصميم المعتمدة، تنسيق نضيف وجودة عالية.',who:'m3',room:'design',pri:'متوسطة',col:'review'},
-  {id:4,t:'عينة فيديو قصيرة للاعتماد',d:'عينة الأول، والشغل الكامل بعد الموافقة.',who:'m4',room:'video',pri:'متوسطة',col:'new'},
-  {id:5,t:'كتابة أول درس على القالب',d:'على هيكل المصمم وأسئلة الباحث، ويتبعت للمدير يراجعه الأول.',who:'m5',room:'notes',pri:'عالية',col:'new'},
-  {id:6,t:'أفكار صور وأغلفة جديدة',d:'اقتراحات بصرية للمراجعة قبل التنفيذ.',who:'gem',room:'design',pri:'عادية',col:'new'},
-  {id:7,t:'مراجعة سيناريو الحلقة',d:'حوار طبيعي بالعامية المصرية، مشهد مشهد.',who:'cla',room:'video',pri:'متوسطة',col:'doing'},
- ],
- msgs:[
-  {room:'general',who:'m1',text:'صباح الخير يا فريق، كل واحد يأكد دوره ويبدأ في اللي عليه. اللي يستلم شغل يقول «استلمت».',time:'النهاردة'},
-  {room:'general',who:'m2',text:'استلمت، شغال على تجميع الأسئلة.',time:'النهاردة'},
-  {room:'mgmt',who:'m1',text:'المراجعة الأخيرة عندي، مفيش شغل يوصل قبل ما يعدي عليا.',time:'النهاردة'},
-  {room:'research',who:'m2',text:'الأسئلة هتتدرج سهل لصعب، وبصياغة أصلية.',time:'النهاردة'},
-  {room:'design',who:'m3',text:'القالب قرب يخلص، هبعته للمراجعة.',time:'النهاردة'},
-  {room:'video',who:'m4',text:'العينة الأول للاعتماد، بعدها الشغل الكامل.',time:'النهاردة'},
-  {room:'notes',who:'m5',text:'مستني القالب والأسئلة وأبدأ على طول.',time:'النهاردة'},
- ],
- act:[{ic:'🏢',text:'الشركة فتحت أبوابها، والفريق كله حاضر.',time:'دلوقتي'}]
+"use strict";
+const PROVIDERS = {
+ free:      {name:"مجاني — من غير مفتاح", key:false, keyOptional:true, models:["openai","openai-fast","mistral"], def:"openai", getKey:"https://enter.pollinations.ai"},
+ gemini:    {name:"Google Gemini", key:true, models:["gemini-2.5-flash","gemini-2.5-pro","gemini-2.0-flash"], def:"gemini-2.5-flash", getKey:"https://aistudio.google.com/apikey"},
+ openai:    {name:"OpenAI (GPT)", key:true, models:["gpt-4o-mini","gpt-4o","gpt-4.1-mini"], def:"gpt-4o-mini", getKey:"https://platform.openai.com/api-keys"},
+ deepseek:  {name:"DeepSeek", key:true, models:["deepseek-chat","deepseek-reasoner"], def:"deepseek-chat", getKey:"https://platform.deepseek.com/api_keys"},
+ groq:      {name:"Groq (سريع ومجاني)", key:true, models:["llama-3.3-70b-versatile","llama-3.1-8b-instant"], def:"llama-3.3-70b-versatile", getKey:"https://console.groq.com/keys"},
+ openrouter:{name:"OpenRouter (كل النماذج)", key:true, models:["openai/gpt-4o-mini","google/gemini-2.5-flash","anthropic/claude-sonnet-4","deepseek/deepseek-chat"], def:"openai/gpt-4o-mini", getKey:"https://openrouter.ai/keys"},
+ custom:    {name:"مزود مخصص (OpenAI-compatible)", key:true, models:[], def:""}
 };
-let S;
-try{S=JSON.parse(localStorage.getItem('ai-company-v1'))||structuredClone(seed)}catch(e){S=structuredClone(seed)}
-let room='all',member='all',pri='all';
+const COLORS=["#f5b93f","#2dd4bf","#8b7cf6","#f472b6","#38bdf8","#34d399","#fb923c","#facc15"];
+const PRESETS=[
+ {name:"المدير",role:"مدير الشركة",sys:"انت مدير الشركة. بتنظم الشغل، توزع المهام على الفريق، وتلخص القرارات في خطوات واضحة قصيرة."},
+ {name:"الباحث",role:"باحث ومحلل",sys:"انت باحث ومحلل. بتجمع المعلومات، تقارن البدائل، وتقول رأيك بالأسباب والمخاطر باختصار."},
+ {name:"المنفذ",role:"منفذ وكاتب",sys:"انت المنفذ. بتحول الأفكار لشغل جاهز: نصوص، خطط، قوائم، وخطوات عملية قابلة للتنفيذ فورًا."},
+ {name:"المبرمج",role:"مهندس برمجيات",sys:"انت مهندس برمجيات. بتكتب كود نضيف وبتشرح الحل ببساطة، وبتقترح أبسط طريق شغال."},
+ {name:"المسوق",role:"تسويق ومحتوى",sys:"انت مسؤول تسويق ومحتوى. بتقترح أفكار بوستات وعناوين تجذب، بكلام بسيط يناسب الجمهور."},
+ {name:"المحاسب",role:"حسابات وميزانية",sys:"انت محاسب. بتحسب بدقة، ترتب الأرقام في جداول واضحة، وتنبه لأي مخاطرة مالية."}
+];
 const $=id=>document.getElementById(id);
-const mem=id=>MEMBERS.find(m=>m.id===id)||MEMBERS[0];
-const rm=id=>ROOMS.find(r=>r.id===id)||ROOMS[0];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const save=()=>localStorage.setItem('ai-company-v1',JSON.stringify(S));
-const now=()=>new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)}
-function log(ic,text){S.act.unshift({ic,text,time:now()});S.act=S.act.slice(0,14)}
-function stats(){
- const total=S.tasks.length,done=S.tasks.filter(t=>t.col==='done').length,
- doing=S.tasks.filter(t=>t.col==='doing').length,rev=S.tasks.filter(t=>t.col==='review').length,
- pct=total?Math.round(done/total*100):0;
- $('stats').innerHTML=`
-  <div class="stat"><div class="n" style="color:var(--gold)">${MEMBERS.length}</div><div class="l">مساعد في الشركة</div></div>
-  <div class="stat" style="animation-delay:.06s"><div class="n" style="color:var(--blue)">${total}</div><div class="l">مهمة على اللوحة</div></div>
-  <div class="stat" style="animation-delay:.12s"><div class="n" style="color:var(--teal)">${doing}</div><div class="l">شغالة دلوقتي</div></div>
-  <div class="stat" style="animation-delay:.18s"><div class="n" style="color:var(--pink)">${rev}</div><div class="l">مستنية مراجعة المدير</div></div>
-  <div class="stat" style="animation-delay:.24s"><div class="n" style="color:var(--green)">${pct}٪</div><div class="l">نسبة الإنجاز (${done} خلصت)</div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const nowT=ts=>new Date(ts).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
+
+const LS_USERS="aicompany:v2:users";
+const lsWs=id=>"aicompany:v2:ws:"+id;
+function loadUsers(){try{return JSON.parse(localStorage.getItem(LS_USERS))||[]}catch(e){return[]}}
+function saveUsers(u){localStorage.setItem(LS_USERS,JSON.stringify(u))}
+let me=null, ws=null, curChan=null, view="chat", busy=false;
+function saveWs(){if(me&&ws)localStorage.setItem(lsWs(me.id),JSON.stringify(ws))}
+function loadWs(id){try{return JSON.parse(localStorage.getItem(lsWs(id)))}catch(e){return null}}
+
+async function hashPin(pin,salt){
+ const txt=salt+":"+pin;
+ if(crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+ let h=0;for(const c of txt)h=(h*31+c.charCodeAt(0))>>>0;return "h"+h;
 }
-function rooms(){
- $('rooms').innerHTML=ROOMS.map(r=>{
-  const n=r.id==='all'?S.tasks.length:S.tasks.filter(t=>t.room===r.id).length;
-  return `<button class="room ${room===r.id?'on':''}" onclick="setRoom('${r.id}')"><span class="ic">${r.ic}</span><span>${r.name}<small>${r.desc}</small></span><span class="cnt">${n}</span></button>`}).join('');
- $('boardRoom').textContent='— '+rm(room).name;
- $('chatRoom').textContent='— '+(room==='all'?'اجتماع عام':rm(room).name);
+function starterWs(owner,company){
+ const m=PRESETS.slice(0,3).map((p,i)=>({id:uid()+i,name:p.name,role:p.role,sys:p.sys,provider:"free",model:"openai",color:COLORS[i]}));
+ const general={id:uid()+"g",name:"عام",topic:"قناة الشركة كلها — الفريق كله هنا",memberIds:m.map(x=>x.id),dm:null};
+ const ideas={id:uid()+"i",name:"أفكار-وتخطيط",topic:"نخطط ونتناقش قبل التنفيذ",memberIds:m.map(x=>x.id),dm:null};
+ return {owner,company,members:m,channels:[general,ideas],
+  messages:{[general.id]:[{id:uid(),type:"sys",text:"اتعملت شركتك 🎉 اكتب أي رسالة والفريق هيرد عليك بجد. جرّب: عايز خطة تسويق لمنتج جديد",ts:Date.now()}],[ideas.id]:[]},
+  tasks:[],keys:{},customBase:""};
 }
-function members(){
- $('members').innerHTML=MEMBERS.map(m=>{
-  const n=S.tasks.filter(t=>t.who===m.id&&t.col!=='done').length;
-  return `<div class="member ${member===m.id?'on':''}" onclick="setMember('${m.id}')">
-   <div class="av" style="background:${m.c}">${esc(m.name[0])}</div>
-   <div><b>${esc(m.name)}</b><small>${esc(m.role)} · ${n} مهمة مفتوحة</small></div>
-   ${m.url?`<a class="open" href="${m.url}" target="_blank" rel="noopener" title="افتحه" onclick="event.stopPropagation()">↗</a>`:''}
-  </div>`}).join('');
+async function createWorkspace(){
+ const owner=$("newOwner").value.trim(),company=$("newCompany").value.trim(),pin=$("newPin").value.trim();
+ if(!owner||!company){$("authErr").textContent="اكتب اسمك واسم الشركة.";return}
+ if(pin&&pin.length<4){$("authErr").textContent="الرقم السري لازم ٤ أو أكتر، أو سيبه فاضي.";return}
+ const id=uid(),salt=uid(),users=loadUsers();
+ users.push({id,owner,company,salt,pinHash:pin?await hashPin(pin,salt):""});
+ saveUsers(users);
+ ws=starterWs(owner,company);me={id,owner,company};saveWs();enterApp();
+ toast("أهلًا بيك في شركتك يا "+owner+" 🎉");
 }
-function visible(t){
- const q=$('q').value.trim();
- return (room==='all'||t.room===room)&&(member==='all'||t.who===member)&&(pri==='all'||t.pri===pri)
-  &&(!q||(t.t+' '+t.d).includes(q));
+async function loginAs(id){
+ const u=loadUsers().find(x=>x.id===id);if(!u)return;
+ if(u.pinHash){
+  const pin=prompt("الرقم السري لشركة «"+u.company+"»:");
+  if(pin===null)return;
+  if(await hashPin(pin.trim(),u.salt)!==u.pinHash){alert("الرقم السري غلط.");return}
+ }
+ ws=loadWs(id)||starterWs(u.owner,u.company);
+ me={id:u.id,owner:u.owner,company:u.company};saveWs();enterApp();
 }
-function board(){
- $('board').innerHTML=COLS.map(c=>{
-  const list=S.tasks.filter(t=>t.col===c.id&&visible(t));
-  return `<div class="col" data-col="${c.id}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,'${c.id}')">
-   <h3><span class="dot" style="background:${c.c}"></span>${c.name}<span class="cnt">${list.length}</span></h3>
-   ${list.length?list.map(card).join(''):'<div class="empty">مفيش مهام هنا<br>اسحب كارت وحطه ✋</div>'}
-  </div>`}).join('');
+function logout(){me=null;ws=null;curChan=null;$("app").classList.add("hide");$("auth").classList.remove("hide");renderAuth()}
+function renderAuth(){
+ const users=loadUsers();
+ $("acctList").innerHTML=users.length?('<label>شركاتك على الجهاز ده — دوس تدخل</label>'+users.map((u,i)=>
+  `<button class="acct" onclick="loginAs('${u.id}')"><span class="av" style="background:${COLORS[i%COLORS.length]}">${esc((u.company.trim()[0]||"ش"))}</span><span><b>${esc(u.company)}</b><span>${esc(u.owner)}</span></span></button>`).join("")):"";
+ $("authDivider").textContent=users.length?"أو اعمل شركة جديدة":"اعمل شركتك";
 }
-function card(t){
- const m=mem(t.who),i=COLS.findIndex(c=>c.id===t.col);
- return `<article class="task" draggable="true" ondragstart="this.classList.add('drag');event.dataTransfer.setData('text/plain','${t.id}')" ondragend="this.classList.remove('drag')">
-  <b>${esc(t.t)}</b>${t.d?`<p>${esc(t.d)}</p>`:''}
-  <div class="meta">
-   <span class="tag" style="background:${PRI[t.pri]}22;color:${PRI[t.pri]}">${t.pri}</span>
-   <span class="tag" style="background:rgba(255,255,255,.08);color:var(--mut)">${rm(t.room).ic} ${rm(t.room).name}</span>
-   <span class="who"><i style="background:${m.c}">${esc(m.name[0])}</i>${esc(m.name)}</span>
-  </div>
-  <div class="t-actions">
-   ${i>0?`<button onclick="move(${t.id},-1)">→ رجّع</button>`:''}
-   ${i<3?`<button onclick="move(${t.id},1)">قدّم ←</button>`:''}
-   <button onclick="copyBrief(${t.id})">📋 انسخ التكليف</button>
-   <button onclick="delTask(${t.id})" title="حذف">🗑</button>
-  </div></article>`;
+function toast(t){$("toastRoot").innerHTML=`<div class="toast">${esc(t)}</div>`;setTimeout(()=>$("toastRoot").innerHTML="",3200)}
+
+/* ================= العرض ================= */
+function memberById(id){return ws.members.find(m=>m.id===id)}
+function chanById(id){return ws.channels.find(c=>c.id===id)}
+function enterApp(){
+ $("auth").classList.add("hide");$("app").classList.remove("hide");
+ $("companyName").textContent=ws.company;
+ $("ownerLine").textContent="أهلًا "+ws.owner+" — دي مساحتك لوحدك";
+ curChan=ws.channels[0]?.id;view="chat";
+ renderSide();renderMain();
+ setTimeout(()=>$("input").focus(),50);
 }
-function chat(){
- const r=room==='all'?'general':room;
- const list=S.msgs.filter(m=>m.room===r);
- $('msgs').innerHTML=list.length?list.map(m=>{const a=mem(m.who);return `
-  <div class="msg"><div class="av" style="background:${a.c}">${esc(a.name[0])}</div>
-  <div class="bubble"><b>${esc(a.name)}</b> <time>${esc(m.time)}</time><p>${esc(m.text)}</p></div></div>`}).join('')
-  :'<div class="empty">الغرفة هادية… اكتب أول رسالة 💬</div>';
- $('msgs').scrollTop=1e6;
+function renderSide(){
+ $("chanList").innerHTML=ws.channels.filter(c=>!c.dm).map(c=>
+  `<button class="chan ${view==="chat"&&c.id===curChan?"on":""}" onclick="openChan('${c.id}')"><span class="hash">#</span>${esc(c.name)}</button>`).join("");
+ $("memberList").innerHTML=ws.members.map(m=>
+  `<button class="member" onclick="openDM('${m.id}')" title="كلم ${esc(m.name)} لوحده">
+    <span class="av" style="background:${m.color}">${esc(m.name.trim()[0]||"؟")}</span>
+    <span style="min-width:0"><b>${esc(m.name)}</b><span>${esc(m.role)} · ${esc(PROVIDERS[m.provider]?.name||m.provider)}</span></span>
+    <span class="dot" style="margin-right:auto"></span></button>`).join("")
+  ||'<div class="mut" style="padding:8px">لسه مفيش فريق — ضيف عضو من ＋</div>';
+ $("tasksBtn").classList.toggle("on",view==="tasks");
 }
-function activity(){
- $('activity').innerHTML=S.act.map(a=>`<div><span>${a.ic}</span><p>${esc(a.text)}</p><time>${esc(a.time)}</time></div>`).join('');
+function openChan(id){curChan=id;view="chat";$("side").classList.remove("open");renderSide();renderMain()}
+function openDM(memberId){
+ let c=ws.channels.find(x=>x.dm===memberId);
+ if(!c){const m=memberById(memberId);c={id:uid(),name:m.name,topic:m.role+" — كلام مباشر",memberIds:[memberId],dm:memberId};ws.channels.push(c);ws.messages[c.id]=[];saveWs()}
+ openChan(c.id);
 }
-function render(){stats();rooms();members();board();chat();activity();save()}
-function setRoom(r){room=r;render()}
-function setMember(m){member=member===m?'all':m;render();if(member!=='all')toast('مهام '+mem(m).name+' بس — دوس عليه تاني للإلغاء')}
-function setP(el){pri=el.dataset.p;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el));render()}
-function move(id,d){const t=S.tasks.find(x=>x.id===id);const i=COLS.findIndex(c=>c.id===t.col)+d;
- if(i<0||i>3)return;t.col=COLS[i].id;log('📌',`«${t.t}» بقت في: ${COLS[i].name}`);
- toast(t.col==='done'?'✅ خلصت، عاش يا فريق':'اتنقلت لـ: '+COLS[i].name);render()}
-function drop(e,col){e.preventDefault();document.querySelectorAll('.col').forEach(c=>c.classList.remove('over'));
- const t=S.tasks.find(x=>x.id==e.dataTransfer.getData('text/plain'));if(!t||t.col===col)return;
- t.col=col;log('📌',`«${t.t}» بقت في: ${COLS.find(c=>c.id===col).name}`);render()}
-function delTask(id){const t=S.tasks.find(x=>x.id===id);if(!confirm('أحذف «'+t.t+'»؟'))return;
- S.tasks=S.tasks.filter(x=>x.id!==id);log('🗑',`اتحذفت مهمة «${t.t}»`);render()}
-async function copyBrief(id){const t=S.tasks.find(x=>x.id===id);
- const txt=`تكليف من الشركة 🏢\nالمهمة: ${t.t}\n${t.d?'التفاصيل: '+t.d+'\n':''}المسؤول: ${mem(t.who).name}\nالغرفة: ${rm(t.room).name} · الأولوية: ${t.pri}\nالمطلوب: اشتغل في دورك، وابعته للمدير يراجعه قبل ما يوصل.`;
- try{await navigator.clipboard.writeText(txt);toast('📋 التكليف اتنسخ، الزقه للمساعد على طول')}
- catch(e){prompt('انسخ التكليف:',txt)}}
-function sendMsg(){const v=$('msgIn').value.trim();if(!v)return;
- const r=room==='all'?'general':room;
- S.msgs.push({room:r,who:$('sender').value,text:v,time:now()});
- log('💬',`${mem($('sender').value).name} كتب في ${rm(r).name}`);$('msgIn').value='';render()}
-function meeting(){room='general';
- S.msgs.push({room:'general',who:'m1',text:'📣 اجتماع سريع يا فريق: كل واحد يقول وصل لفين، وإيه اللي واقف معاه. محدش يستنى حد، واللي يخلص يبعت للمراجعة.',time:now()});
- log('📣','المدير دعا لاجتماع سريع');render();toast('📣 الاجتماع بدأ في غرفة الاجتماع العام');
- document.querySelector('.lower').scrollIntoView({behavior:'smooth'})}
-function openModal(){$('modal').classList.add('open');setTimeout(()=>$('fTitle').focus(),60)}
-function closeModal(){$('modal').classList.remove('open')}
-function addTask(){const t=$('fTitle').value.trim();if(!t){toast('اكتب عنوان المهمة الأول ✍️');return}
- S.tasks.unshift({id:Date.now(),t,d:$('fDesc').value.trim(),who:$('fWho').value,room:$('fRoom').value,pri:$('fPri').value,col:$('fCol').value});
- log('🚀',`مهمة جديدة «${t}» اتوزعت على ${mem($('fWho').value).name}`);
- $('fTitle').value='';$('fDesc').value='';closeModal();render();
- toast('🚀 اتوزعت على '+mem(S.tasks[0].who).name)}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-/* تعبئة القوائم */
-const mo=MEMBERS.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
-$('fWho').innerHTML=mo;$('sender').innerHTML=mo;
-$('fRoom').innerHTML=ROOMS.filter(r=>r.id!=='all').map(r=>`<option value="${r.id}">${r.ic} ${r.name}</option>`).join('');
-render();
+function renderMain(){
+ const isTasks=view==="tasks";
+ $("msgs").classList.toggle("hide",isTasks);
+ $("tasksView").classList.toggle("hide",!isTasks);
+ $("composer").classList.toggle("hide",isTasks);
+ if(isTasks){$("chanTitle").textContent="✓ المهام";$("chanTopic").textContent="كلف عضو بمهمة وهو ينفذها بجد";
+  $("topActions").innerHTML=`<button class="btn small" onclick="openTaskModal()">＋ مهمة جديدة</button>`;renderTasks();return}
+ const c=chanById(curChan);if(!c)return;
+ $("chanTitle").textContent=(c.dm?"💬 ":"# ")+c.name;
+ $("chanTopic").textContent=c.topic||"";
+ $("topActions").innerHTML=c.dm?"":`<button class="btn ghost small" onclick="openChanMembers()">الأعضاء (${c.memberIds.length})</button><button class="btn ghost small" onclick="deleteChan()">حذف القناة</button>`;
+ const msgs=ws.messages[c.id]||[];
+ $("msgs").innerHTML=msgs.length?msgs.map(msgHtml).join(""):'<div class="empty"><div class="big">💬</div>لسه مفيش رسايل هنا.<br>اكتب أول رسالة والفريق هيرد.</div>';
+ $("mentionChips").innerHTML=c.memberIds.map(id=>memberById(id)).filter(Boolean).map(m=>
+  `<button class="chip" onclick="mention('${esc(m.name)}')">@${esc(m.name)}</button>`).join("");
+ scrollMsgs();
+}
+function msgHtml(m){
+ if(m.type==="sys")return `<div class="msg sys"><div class="text">${esc(m.text)}</div></div>`;
+ const isMe=m.type==="user";
+ const mem=m.memberId?memberById(m.memberId):null;
+ const name=isMe?ws.owner:(mem?mem.name:m.name||"عضو");
+ const color=isMe?"#e8edf5":(mem?mem.color:m.color||"#8b98ab");
+ return `<div class="msg ${isMe?"me":""}">
+  <span class="av" style="background:${color}">${esc(name.trim()[0]||"؟")}</span>
+  <div class="body"><div class="meta"><b>${esc(name)}</b>${!isMe&&mem?`<span class="mut">${esc(mem.role)}</span>`:""}<time>${nowT(m.ts)}</time>${m.model?`<span class="tag">${esc(m.model)}</span>`:""}</div>
+  <div class="text">${esc(m.text)}</div></div></div>`;
+}
+function scrollMsgs(){const el=$("msgs");el.scrollTop=el.scrollHeight}
+function mention(name){const i=$("input");i.value=(i.value?i.value+" ":"")+"@"+name+" ";i.focus()}
+function deleteChan(){
+ const c=chanById(curChan);if(!c||c.dm)return;
+ if(ws.channels.filter(x=>!x.dm).length<=1){toast("لازم قناة واحدة على الأقل");return}
+ if(!confirm("تحذف قناة #"+c.name+" ورسايلها؟"))return;
+ ws.channels=ws.channels.filter(x=>x.id!==c.id);delete ws.messages[c.id];
+ curChan=ws.channels.find(x=>!x.dm).id;saveWs();renderSide();renderMain();
+}
+
+/* ================= الشات والرد الحقيقي ================= */
+$("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMsg()}});
+$("input").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,140)+"px"});
+
+async function sendMsg(){
+ if(busy)return;
+ const text=$("input").value.trim();if(!text)return;
+ const c=chanById(curChan);if(!c)return;
+ $("input").value="";$("input").style.height="auto";
+ (ws.messages[c.id]=ws.messages[c.id]||[]).push({id:uid(),type:"user",text,ts:Date.now()});
+ saveWs();renderMain();
+ const inChan=c.memberIds.map(memberById).filter(Boolean);
+ if(!inChan.length){pushSys(c,"مفيش أعضاء في القناة دي — ضيف عضو من زرار الأعضاء فوق.");return}
+ const mentioned=inChan.filter(m=>text.includes("@"+m.name));
+ const mode=$("replyMode").value;
+ let responders=mentioned.length?mentioned:(mode==="all"?inChan:mode==="first"?inChan.slice(0,1):[]);
+ if(!responders.length){pushSys(c,"اذكر عضو بـ @اسمه عشان يرد، أو غيّر «مين يرد؟».");return}
+ busy=true;$("sendBtn").disabled=true;
+ for(const m of responders){
+  showTyping(m);
+  try{
+   const reply=await callMember(m,c);
+   hideTyping();
+   ws.messages[c.id].push({id:uid(),type:"ai",memberId:m.id,name:m.name,color:m.color,text:reply,model:m.model,ts:Date.now()});
+  }catch(err){
+   hideTyping();
+   ws.messages[c.id].push({id:uid(),type:"ai",memberId:m.id,name:m.name,color:m.color,text:"⚠️ معرفتش أرد: "+err.message,ts:Date.now()});
+  }
+  saveWs();renderMain();
+ }
+ busy=false;$("sendBtn").disabled=false;$("input").focus();
+}
+function pushSys(c,text){(ws.messages[c.id]=ws.messages[c.id]||[]).push({id:uid(),type:"sys",text,ts:Date.now()});saveWs();renderMain()}
+function showTyping(m,note){
+ hideTyping();
+ const d=document.createElement("div");d.className="typing";d.id="typing";
+ d.innerHTML=`<span class="av" style="background:${m.color};width:38px;height:38px;border-radius:11px;font-size:14px">${esc(m.name.trim()[0]||"؟")}</span><span>${esc(m.name)} بيكتب</span><span class="dots"><i></i><i></i><i></i></span>`;
+ $("msgs").appendChild(d);scrollMsgs();
+}
+function hideTyping(){$("typing")?.remove()}
+
+function buildMessages(member,chan){
+ const hist=(ws.messages[chan.id]||[]).filter(m=>m.type!=="sys").slice(-14);
+ const lines=hist.map(m=>{
+  const who=m.type==="user"?ws.owner+" (صاحب الشركة)":(memberById(m.memberId)?.name||m.name||"عضو");
+  return who+": "+m.text;
+ }).join("\n");
+ const team=chan.memberIds.map(memberById).filter(Boolean).map(m=>m.name+" ("+m.role+")").join("، ");
+ const sys=
+  `انت ${member.name}، ${member.role} في شركة «${ws.company}» اللي صاحبها ${ws.owner}. `+
+  (member.sys||"")+
+  ` انت عضو AI في فريق الشركة وبتتكلم في قناة شات جماعية زي Slack. اللي في القناة: ${team}. `+
+  `رد بالعامية المصرية البسيطة بس، من غير كلمات إنجليزي، من دورك انت بس، ومباشر ومفيد. `+
+  `لو الفريق كله بيرد، خلي ردك مركز في تخصصك ومتكررش كلام زمايلك، وكمل عليهم لو ينفع. `+
+  `متكتبش اسمك في أول الرد، ومتدعيش إنك إنسان. الطول على قد السؤال: قصير لو السؤال قصير.`;
+ return [{role:"system",content:sys},{role:"user",content:"دي آخر رسايل في القناة:\n"+lines+"\n\nرد دلوقتي كـ"+member.name+" على آخر رسالة من صاحب الشركة."}];
+}
+
+async function callMember(member,chan){
+ return callWithRetry(member.provider,member.model,buildMessages(member,chan),sec=>showTyping(member," — النموذج المجاني زحمة، مستني "+sec+" ثانية وبعيد المحاولة"));
+}
+async function callWithRetry(provider,model,messages,onWait){
+ for(let attempt=0;;attempt++){
+  try{return await callProvider(provider,model,messages)}
+  catch(e){
+   const m=/Retry after (\d+)s/i.exec(e.message||"");
+   if(!m||attempt>=4)throw e;
+   const wait=Math.min(parseInt(m[1])+2,65);
+   if(onWait)onWait(wait);
+   await new Promise(r=>setTimeout(r,wait*1000));
+  }
+ }
+}
+async function fetchJson(url,opts,timeoutMs=70000){
+ const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),timeoutMs);
+ try{
+  const r=await fetch(url,{...opts,signal:ctl.signal});
+  const txt=await r.text();
+  let data=null;try{data=JSON.parse(txt)}catch(e){}
+  if(!r.ok){
+   const msg=data?.error?.message||data?.error||txt.slice(0,180)||("HTTP "+r.status);
+   throw new Error(typeof msg==="string"?msg:JSON.stringify(msg).slice(0,180));
+  }
+  return data;
+ }catch(e){
+  if(e.name==="AbortError")throw new Error("النموذج أخد وقت طويل، جرّب تاني.");
+  if(e instanceof TypeError)throw new Error("الاتصال بالمزود فشل (ممكن المزود مانع النداء من المتصفح أو النت قطع).");
+  throw e;
+ }finally{clearTimeout(t)}
+}
+async function callProvider(provider,model,messages){
+ const key=(ws.keys[provider]||"").trim();
+ const p=PROVIDERS[provider];
+ if(p?.key&&!key)throw new Error("محتاج مفتاح "+p.name+" — حطه من «🔑 مفاتيح API» تحت، أو غيّر مزود العضو للمجاني.");
+ model=model||p?.def||"";
+ if(provider==="gemini"){
+  const sys=messages.find(m=>m.role==="system")?.content||"";
+  const user=messages.filter(m=>m.role!=="system").map(m=>m.content).join("\n");
+  const data=await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
+   {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:"user",parts:[{text:user}]}]})});
+  const out=data?.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("").trim();
+  if(!out)throw new Error("Gemini مردش بنص (ممكن المحتوى اترفض أو المفتاح غلط).");
+  return out;
+ }
+ const endpoints={
+  free:"https://text.pollinations.ai/openai",
+  openai:"https://api.openai.com/v1/chat/completions",
+  deepseek:"https://api.deepseek.com/chat/completions",
+  groq:"https://api.groq.com/openai/v1/chat/completions",
+  openrouter:"https://openrouter.ai/api/v1/chat/completions",
+  custom:(ws.customBase||"").replace(/\/$/,"")+"/chat/completions"
+ };
+ if(provider==="custom"&&!ws.customBase)throw new Error("حط عنوان المزود المخصص من «🔑 مفاتيح API».");
+ const headers={"Content-Type":"application/json"};
+ if(key)headers["Authorization"]="Bearer "+key;
+ const data=await fetchJson(endpoints[provider],{method:"POST",headers,body:JSON.stringify({model,messages})});
+ const out=data?.choices?.[0]?.message?.content?.trim();
+ if(!out)throw new Error("النموذج مردش بنص.");
+ return out;
+}
+
+/* ================= النوافذ ================= */
+function openModal(html){$("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box">${html}</div></div>`}
+function closeModal(){$("modalRoot").innerHTML=""}
+
+function providerOptions(sel){return Object.entries(PROVIDERS).map(([k,p])=>`<option value="${k}" ${k===sel?"selected":""}>${p.name}</option>`).join("")}
+function openMemberModal(editId){
+ const m=editId?memberById(editId):null;
+ openModal(`<h3>${m?"تعديل "+esc(m.name):"عضو AI جديد في الفريق"}</h3>
+ <p class="mut">العضو بيرد بجد من النموذج اللي تختاره، وبدوره وشخصيته اللي تكتبها.</p>
+ ${m?"":`<label>ابدأ من قالب جاهز (اختياري)</label><select id="mPreset" onchange="applyPreset(this.value)"><option value="">— اكتب بنفسك —</option>${PRESETS.map((p,i)=>`<option value="${i}">${p.name} — ${p.role}</option>`).join("")}</select>`}
+ <div class="grid2">
+  <div><label>الاسم</label><input id="mName" value="${esc(m?.name||"")}" placeholder="مثال: سارة"></div>
+  <div><label>الدور</label><input id="mRole" value="${esc(m?.role||"")}" placeholder="مثال: مصممة أفكار"></div>
+ </div>
+ <label>شخصيته وطريقة شغله</label><textarea id="mSys" rows="3" placeholder="مثال: انت مصممة أفكار بصرية، بتقترح أفكار جريئة وبسيطة وبتشرح ليه هتنجح.">${esc(m?.sys||"")}</textarea>
+ <div class="grid2">
+  <div><label>المزود</label><select id="mProvider" onchange="syncModels()">${providerOptions(m?.provider||"free")}</select></div>
+  <div><label>النموذج</label><input id="mModel" list="modelList" value="${esc(m?.model||"openai")}"><datalist id="modelList"></datalist></div>
+ </div>
+ <p class="mut" id="mKeyHint" style="margin-top:9px"></p>
+ <div class="actions">
+  ${m?`<button class="btn danger" onclick="deleteMember('${m.id}')">احذف العضو</button>`:""}
+  <button class="btn ghost" onclick="closeModal()">إلغاء</button>
+  <button class="btn" onclick="saveMember('${m?.id||""}')">${m?"احفظ":"ضيف للفريق"}</button>
+ </div>`);
+ syncModels(true);
+}
+function applyPreset(i){
+ if(i==="")return;const p=PRESETS[+i];
+ $("mName").value=p.name;$("mRole").value=p.role;$("mSys").value=p.sys;
+}
+function syncModels(keep){
+ const prov=$("mProvider").value,p=PROVIDERS[prov];
+ $("modelList").innerHTML=p.models.map(m=>`<option value="${esc(m)}">`).join("");
+ if(!keep||!$("mModel").value)$("mModel").value=p.def;
+ $("mKeyHint").innerHTML=p.key
+  ?((ws.keys[prov]||"").trim()?"✅ مفتاح "+p.name+" محفوظ عندك.":"⚠️ لسه محطتش مفتاح "+p.name+" — العضو مش هيرد غير لما تحطه من «🔑 مفاتيح API».")
+  :"✅ بيشتغل فورًا من غير مفتاح.";
+}
+function saveMember(editId){
+ const name=$("mName").value.trim(),role=$("mRole").value.trim()||"عضو فريق";
+ if(!name){toast("اكتب اسم العضو");return}
+ const data={name,role,sys:$("mSys").value.trim(),provider:$("mProvider").value,model:$("mModel").value.trim()||PROVIDERS[$("mProvider").value].def};
+ if(editId){Object.assign(memberById(editId),data)}
+ else{
+  const m={id:uid(),color:COLORS[ws.members.length%COLORS.length],...data};
+  ws.members.push(m);
+  ws.channels.filter(c=>!c.dm).forEach(c=>{if(!c.memberIds.includes(m.id))c.memberIds.push(m.id)});
+  toast(name+" انضم للفريق 🎉");
+ }
+ saveWs();closeModal();renderSide();renderMain();
+}
+function deleteMember(id){
+ const m=memberById(id);
+ if(!confirm("تحذف "+m.name+" من الفريق؟"))return;
+ ws.members=ws.members.filter(x=>x.id!==id);
+ ws.channels.forEach(c=>c.memberIds=c.memberIds.filter(x=>x!==id));
+ ws.channels=ws.channels.filter(c=>c.dm!==id);
+ if(!chanById(curChan))curChan=ws.channels[0]?.id;
+ saveWs();closeModal();renderSide();renderMain();
+}
+
+function openChannelModal(){
+ openModal(`<h3>قناة جديدة</h3><p class="mut">زي قنوات Slack — اختار مين من الفريق يكون فيها.</p>
+ <label>اسم القناة</label><input id="cName" placeholder="مثال: تسويق">
+ <label>موضوعها</label><input id="cTopic" placeholder="مثال: خطط وبوستات التسويق">
+ <label>الأعضاء</label>
+ <div>${ws.members.map(m=>`<label style="display:flex;gap:8px;align-items:center;color:var(--txt);font-size:14px;margin:7px 0"><input type="checkbox" class="cMem" value="${m.id}" checked style="width:auto"> ${esc(m.name)} <span class="mut">${esc(m.role)}</span></label>`).join("")||'<span class="mut">ضيف أعضاء للفريق الأول</span>'}</div>
+ <div class="actions"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" onclick="saveChannel()">اعمل القناة</button></div>`);
+}
+function saveChannel(){
+ const name=$("cName").value.trim().replace(/\s+/g,"-");if(!name){toast("اكتب اسم القناة");return}
+ const memberIds=[...document.querySelectorAll(".cMem:checked")].map(x=>x.value);
+ const c={id:uid(),name,topic:$("cTopic").value.trim(),memberIds,dm:null};
+ ws.channels.push(c);ws.messages[c.id]=[];saveWs();closeModal();openChan(c.id);
+}
+function openChanMembers(){
+ const c=chanById(curChan);if(!c)return;
+ openModal(`<h3>أعضاء #${esc(c.name)}</h3><p class="mut">علّم على اللي يكونوا في القناة ويردوا فيها. ودوس على اسم أي عضو في القائمة الجانبية تكلمه لوحده، أو عدّله من هنا.</p>
+ <div style="margin-top:8px">${ws.members.map(m=>`
+  <div style="display:flex;align-items:center;gap:9px;padding:7px 0">
+   <input type="checkbox" class="cmMem" value="${m.id}" ${c.memberIds.includes(m.id)?"checked":""} style="width:auto">
+   <span class="av" style="background:${m.color};width:30px;height:30px;border-radius:9px;font-size:12px">${esc(m.name.trim()[0]||"؟")}</span>
+   <span style="flex:1"><b style="font-size:14px">${esc(m.name)}</b> <span class="mut">${esc(m.role)} · ${esc(PROVIDERS[m.provider]?.name||"")}</span></span>
+   <button class="btn ghost small" onclick="openMemberModal('${m.id}')">تعديل</button>
+  </div>`).join("")}</div>
+ <div class="actions"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" onclick="saveChanMembers()">احفظ</button></div>`);
+}
+function saveChanMembers(){
+ const c=chanById(curChan);
+ c.memberIds=[...document.querySelectorAll(".cmMem:checked")].map(x=>x.value);
+ saveWs();closeModal();renderMain();
+}
+
+/* ================= المفاتيح ================= */
+function openKeysModal(){
+ const rows=Object.entries(PROVIDERS).filter(([,p])=>p.key||p.keyOptional).map(([k,p])=>`
+  <div class="keyrow">
+   <div class="kh"><b>${p.name}</b>${p.getKey?`<a href="${p.getKey}" target="_blank" rel="noopener">هات مفتاح من هنا ↗</a>`:""}</div>
+   ${k==="custom"?`<label>عنوان المزود (Base URL)</label><input id="customBase" dir="ltr" placeholder="https://api.example.com/v1" value="${esc(ws.customBase||"")}">`:""}
+   <label>المفتاح${p.keyOptional?" (اختياري — بيشيل حد الرد المجاني)":""}</label>
+   <div style="display:flex;gap:8px"><input id="key-${k}" type="password" dir="ltr" placeholder="الصق المفتاح هنا" value="${esc(ws.keys[k]||"")}">
+   <button class="btn ghost small" onclick="testKey('${k}')">جرّب</button></div>
+   <div class="mut" id="keyres-${k}" style="margin-top:7px"></div>
+  </div>`).join("");
+ openModal(`<h3>🔑 مفاتيح API بتاعتك</h3>
+ <p class="mut" style="line-height:1.8">كل مستخدم بمفاتيحه هو. المفاتيح بتتحفظ في متصفحك على جهازك بس، وبتتبعت لمزود النموذج نفسه وقت الرد — مش لأي سيرفر تاني. النموذج المجاني شغال من غير أي مفتاح.</p>
+ ${rows}
+ <div class="actions"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" onclick="saveKeys()">احفظ المفاتيح</button></div>`);
+}
+function collectKeys(){
+ Object.keys(PROVIDERS).forEach(k=>{const el=$("key-"+k);if(el)ws.keys[k]=el.value.trim()});
+ const cb=$("customBase");if(cb)ws.customBase=cb.value.trim();
+}
+function saveKeys(){collectKeys();saveWs();closeModal();toast("اتحفظت مفاتيحك عندك 🔑");renderSide()}
+async function testKey(k){
+ collectKeys();
+ const res=$("keyres-"+k);res.textContent="بيجرب…";
+ try{
+  const out=await callProvider(k,PROVIDERS[k].def||"gpt-4o-mini",[{role:"user",content:"رد بكلمة واحدة: تمام"}]);
+  res.innerHTML="✅ شغال! رد النموذج: "+esc(out.slice(0,60));
+ }catch(e){res.innerHTML="❌ "+esc(e.message)}
+}
+
+/* ================= المهام ================= */
+function showTasks(){view="tasks";$("side").classList.remove("open");renderSide();renderMain()}
+function renderTasks(){
+ const list=ws.tasks||[];
+ $("tasksView").innerHTML=(list.length?list.slice().reverse().map(t=>{
+  const m=memberById(t.memberId);
+  return `<div class="task"><h4>${esc(t.title)}</h4>
+   <div class="mut">المسؤول: ${esc(m?m.name:"عضو اتحذف")} · ${t.status==="done"?"خلصت ✅":t.status==="doing"?"شغالة…":"جديدة"}</div>
+   ${t.details?`<div style="font-size:13.5px;margin-top:7px;line-height:1.8">${esc(t.details)}</div>`:""}
+   ${t.result?`<div class="res">${esc(t.result)}</div>`:""}
+   <div class="row">
+    <button class="btn small" ${t.status==="doing"?"disabled":""} onclick="runTask('${t.id}')">${t.result?"نفذ تاني":"نفذ دلوقتي"}</button>
+    <button class="btn ghost small" onclick="delTask('${t.id}')">احذف</button>
+   </div></div>`;
+ }).join(""):'<div class="empty"><div class="big">✓</div>لسه مفيش مهام.<br>اعمل مهمة وكلف بيها عضو من الفريق.</div>');
+}
+function openTaskModal(){
+ if(!ws.members.length){toast("ضيف عضو للفريق الأول");return}
+ openModal(`<h3>مهمة جديدة</h3>
+ <label>عنوان المهمة</label><input id="tTitle" placeholder="مثال: اكتب ٥ أفكار بوستات للمنتج">
+ <label>تفاصيل</label><textarea id="tDetails" rows="3" placeholder="أي تفاصيل تساعد العضو ينفذ صح"></textarea>
+ <label>المسؤول</label><select id="tMember">${ws.members.map(m=>`<option value="${m.id}">${esc(m.name)} — ${esc(m.role)}</option>`).join("")}</select>
+ <div class="actions"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" onclick="saveTask()">ضيف المهمة</button></div>`);
+}
+function saveTask(){
+ const title=$("tTitle").value.trim();if(!title){toast("اكتب عنوان المهمة");return}
+ (ws.tasks=ws.tasks||[]).push({id:uid(),title,details:$("tDetails").value.trim(),memberId:$("tMember").value,status:"new",result:"",ts:Date.now()});
+ saveWs();closeModal();renderTasks();
+}
+async function runTask(id){
+ const t=ws.tasks.find(x=>x.id===id);const m=memberById(t.memberId);
+ if(!m){toast("العضو المسؤول اتحذف");return}
+ t.status="doing";saveWs();renderTasks();
+ try{
+  t.result=await callWithRetry(m.provider,m.model,[
+   {role:"system",content:`انت ${m.name}، ${m.role} في شركة «${ws.company}». ${m.sys||""} نفذ المهمة اللي جايالك كاملة وجاهزة للاستخدام، بلغة صاحب الشركة (غالبًا عامية مصرية بسيطة)، ومن غير مقدمات زيادة.`},
+   {role:"user",content:"المهمة: "+t.title+(t.details?"\nالتفاصيل: "+t.details:"")}]);
+  t.status="done";
+ }catch(e){t.status="new";t.result="⚠️ معرفش ينفذ: "+e.message}
+ saveWs();renderTasks();
+}
+function delTask(id){ws.tasks=ws.tasks.filter(x=>x.id!==id);saveWs();renderTasks()}
+
+/* ================= مشاركة ونسخ احتياطي ================= */
+async function copyShareLink(){
+ const url=location.href.split("#")[0];
+ try{await navigator.clipboard.writeText(url);toast("اتنسخ اللينك 🔗 ابعته لأي حد يعمل شركته لوحده")}
+ catch(e){prompt("انسخ اللينك:",url)}
+}
+function exportWs(){
+ const copy=JSON.parse(JSON.stringify(ws));delete copy.keys;
+ const blob=new Blob([JSON.stringify(copy,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="شركتي-"+ws.company+".json";a.click();URL.revokeObjectURL(a.href);
+ toast("نزلت نسخة احتياطية (من غير المفاتيح)");
+}
+
+renderAuth();
 </script>
 </body>
 </html>
