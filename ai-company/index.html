@@ -6,7 +6,7 @@
 <title>الشركة — مكتب المساعدين</title>
 <meta name="description" content="كل المساعدين في مكان واحد: غرف، مهام، توزيع شغل، ومتابعة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -14,13 +14,13 @@
  --line:rgba(255,255,255,.09);--txt:#f2f5fb;--mut:#93a1b8;--gold:#f5b93f;--gold2:#ffdf8e;
  --teal:#2dd4bf;--vio:#8b7cf6;--pink:#f472b6;--blue:#38bdf8;--green:#34d399;--red:#fb7185;
  --r:18px;--shadow:0 24px 60px rgba(0,0,0,.45)}
-html{scroll-behavior:smooth}
-body{font-family:'Tajawal','Cairo',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+html,body{overflow-x:clip;max-width:100%}.orb{display:none}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
 h1,h2,h3,.font-h{font-family:'Cairo',sans-serif}
 ::selection{background:var(--gold);color:#111}
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#26324a;border-radius:99px}::-webkit-scrollbar-track{background:transparent}
 /* خلفية حية */
-.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none;z-index:0;animation:float 16s ease-in-out infinite alternate}
+.orb{position:fixed;border-radius:50%;opacity:.35;pointer-events:none;z-index:0;}
 .orb.a{width:520px;height:520px;background:#123a5e;top:-180px;left:-120px}
 .orb.b{width:460px;height:460px;background:#4a3205;bottom:-200px;right:-100px;animation-delay:-6s}
 .orb.c{width:340px;height:340px;background:#2a1b5e;top:40%;left:45%;animation-delay:-11s;opacity:.35}
@@ -28,11 +28,11 @@ h1,h2,h3,.font-h{font-family:'Cairo',sans-serif}
 .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%)}
 .wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:22px 20px 60px}
 /* الهيدر */
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 22px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(14px);box-shadow:var(--shadow);animation:rise .7s cubic-bezier(.2,.9,.3,1) both}
-.logo{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-size:30px;background:linear-gradient(140deg,var(--gold),#d98a12);box-shadow:0 12px 30px rgba(245,185,63,.35);animation:pulseGlow 3s ease-in-out infinite}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 22px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);}
+.logo{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-size:30px;background:linear-gradient(140deg,var(--gold),#d98a12);box-shadow:0 12px 30px rgba(245,185,63,.35);}
 @keyframes pulseGlow{0%,100%{box-shadow:0 12px 30px rgba(245,185,63,.35)}50%{box-shadow:0 12px 42px rgba(245,185,63,.6)}}
 header h1{font-size:clamp(22px,3.4vw,32px);font-weight:900;letter-spacing:-.5px}
-header h1 .gold{background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+header h1 .gold{background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;}
 @keyframes shine{to{background-position:200% 0}}
 header p{color:var(--mut);font-size:14.5px;margin-top:2px}
 .h-actions{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
@@ -44,7 +44,7 @@ header p{color:var(--mut);font-size:14.5px;margin-top:2px}
 .btn-ghost:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
 /* إحصائيات */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(10px);transition:.25s}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;transition:.25s}
 .stat:hover{transform:translateY(-4px);border-color:rgba(245,185,63,.4)}
 .stat .n{font-family:'Cairo';font-size:34px;font-weight:900;line-height:1}
 .stat .l{color:var(--mut);font-size:13.5px;margin-top:6px;font-weight:600}
@@ -54,7 +54,7 @@ header p{color:var(--mut);font-size:14.5px;margin-top:2px}
 /* تخطيط */
 .layout{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
 @media(max-width:980px){.layout{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(12px);box-shadow:var(--shadow);animation:rise .7s .1s both}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow);}
 .panel h2{font-size:18px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:9px}
 .side{position:sticky;top:18px;display:grid;gap:18px}
 @media(max-width:980px){.side{position:static}}
@@ -93,7 +93,7 @@ header p{color:var(--mut);font-size:14.5px;margin-top:2px}
 .col h3{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:13px}
 .dot{width:10px;height:10px;border-radius:50%}
 .col h3 .cnt{margin-inline-start:auto;color:var(--mut);font-size:13px;background:rgba(255,255,255,.07);padding:1px 10px;border-radius:99px}
-.task{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:11px;cursor:grab;transition:.22s;animation:rise .5s both}
+.task{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:11px;cursor:grab;transition:.22s;}
 .task:hover{transform:translateY(-3px) rotate(-.3deg);border-color:rgba(245,185,63,.45);box-shadow:0 16px 34px rgba(0,0,0,.4)}
 .task.drag{opacity:.4;transform:rotate(2deg) scale(.97)}
 .task b{font-size:15.5px;line-height:1.5;display:block}
@@ -110,7 +110,7 @@ header p{color:var(--mut);font-size:14.5px;margin-top:2px}
 .lower{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:18px}
 @media(max-width:980px){.lower{grid-template-columns:1fr}}
 .msgs{display:grid;gap:12px;max-height:360px;overflow:auto;padding-inline-end:4px}
-.msg{display:flex;gap:11px;animation:rise .45s both}
+.msg{display:flex;gap:11px;}
 .msg .av{width:38px;height:38px;font-size:14px}
 .msg .av::after{display:none}
 .bubble{background:var(--card2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:11px 14px;max-width:88%}
@@ -122,12 +122,12 @@ header p{color:var(--mut);font-size:14.5px;margin-top:2px}
 .send input{flex:1;min-width:0}
 .send input:focus,.send select:focus{border-color:var(--gold)}
 .act{display:grid;gap:0}
-.act div{display:flex;gap:11px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.055);font-size:14px;line-height:1.6;animation:rise .4s both}
+.act div{display:flex;gap:11px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.055);font-size:14px;line-height:1.6;}
 .act div:last-child{border:0}
 .act span{flex:none}
 .act time{margin-inline-start:auto;color:var(--mut);font-size:11.5px;white-space:nowrap}
 /* مودال */
-.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:18px;background:rgba(3,6,12,.72);backdrop-filter:blur(8px)}
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:18px;background:rgba(3,6,12,.72);}
 .modal.open{display:grid}
 .sheet{width:min(560px,100%);background:linear-gradient(165deg,#131c2e,#0b1220);border:1px solid rgba(245,185,63,.3);border-radius:24px;padding:26px;box-shadow:var(--shadow);animation:pop .38s cubic-bezier(.2,1.4,.4,1) both;max-height:92vh;overflow:auto}
 @keyframes pop{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:none}}
@@ -141,8 +141,8 @@ label{display:block;font-weight:800;font-size:13.5px;margin:14px 0 7px;color:var
 .sheet .foot{display:flex;gap:10px;margin-top:22px}
 .sheet .foot .btn{flex:1;justify-content:center}
 /* توست */
-.toast{position:fixed;bottom:26px;inset-inline-start:50%;transform:translate(50%,90px);z-index:60;background:linear-gradient(140deg,#1c2942,#111a2c);border:1px solid rgba(245,185,63,.5);color:var(--txt);font-weight:800;font-size:15px;padding:15px 24px;border-radius:16px;box-shadow:var(--shadow);transition:.45s cubic-bezier(.2,1.3,.4,1);max-width:92vw;text-align:center}
-.toast.show{transform:translate(50%,0)}
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,90px);z-index:60;background:linear-gradient(140deg,#1c2942,#111a2c);border:1px solid rgba(245,185,63,.5);color:var(--txt);font-weight:800;font-size:15px;padding:15px 24px;border-radius:16px;box-shadow:var(--shadow);transition:.45s cubic-bezier(.2,1.3,.4,1);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
 footer{text-align:center;color:var(--mut);font-size:13px;margin-top:34px;line-height:1.9}
 </style>
 </head>
@@ -157,6 +157,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:34px;line-he
   <p>كل المساعدين في مكان واحد: غرف، مهام، توزيع شغل، ومتابعة لحظة بلحظة.</p>
  </div>
  <div class="h-actions">
+  <button class="btn btn-ghost" onclick="setKey()">🔑 مفتاح Gemini</button>
   <button class="btn btn-ghost" onclick="meeting()">📣 اجتماع سريع</button>
   <button class="btn btn-gold" onclick="openModal()">＋ مهمة جديدة</button>
  </div>
@@ -196,9 +197,9 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:34px;line-he
     <h2>💬 كلام الغرفة <span id="chatRoom" style="color:var(--gold);font-size:15px"></span></h2>
     <div class="msgs" id="msgs"></div>
     <div class="send">
-     <select id="sender"></select>
-     <input id="msgIn" placeholder="اكتب رسالة للفريق…" onkeydown="if(event.key==='Enter')sendMsg()">
-     <button class="btn btn-gold" onclick="sendMsg()">ابعت</button>
+     <select id="sender" title="مين يرد عليك؟"></select>
+     <input id="msgIn" placeholder="اكتب للمساعد اللي اخترته على الشمال… وهو هيرد عليك" onkeydown="if(event.key==='Enter')sendMsg()">
+     <button class="btn btn-gold" id="sendBtn" onclick="sendMsg()">ابعت</button>
     </div>
    </div>
    <div class="panel">
@@ -350,7 +351,7 @@ function card(t){
 function chat(){
  const r=room==='all'?'general':room;
  const list=S.msgs.filter(m=>m.room===r);
- $('msgs').innerHTML=list.length?list.map(m=>{const a=mem(m.who);return `
+ $('msgs').innerHTML=list.length?list.map(m=>{const a=mem2(m.who);return `
   <div class="msg"><div class="av" style="background:${a.c}">${esc(a.name[0])}</div>
   <div class="bubble"><b>${esc(a.name)}</b> <time>${esc(m.time)}</time><p>${esc(m.text)}</p></div></div>`}).join('')
   :'<div class="empty">الغرفة هادية… اكتب أول رسالة 💬</div>';
@@ -375,14 +376,58 @@ async function copyBrief(id){const t=S.tasks.find(x=>x.id===id);
  const txt=`تكليف من الشركة 🏢\nالمهمة: ${t.t}\n${t.d?'التفاصيل: '+t.d+'\n':''}المسؤول: ${mem(t.who).name}\nالغرفة: ${rm(t.room).name} · الأولوية: ${t.pri}\nالمطلوب: اشتغل في دورك، وابعته للمدير يراجعه قبل ما يوصل.`;
  try{await navigator.clipboard.writeText(txt);toast('📋 التكليف اتنسخ، الزقه للمساعد على طول')}
  catch(e){prompt('انسخ التكليف:',txt)}}
-function sendMsg(){const v=$('msgIn').value.trim();if(!v)return;
- const r=room==='all'?'general':room;
- S.msgs.push({room:r,who:$('sender').value,text:v,time:now()});
- log('💬',`${mem($('sender').value).name} كتب في ${rm(r).name}`);$('msgIn').value='';render()}
-function meeting(){room='general';
- S.msgs.push({room:'general',who:'m1',text:'📣 اجتماع سريع يا فريق: كل واحد يقول وصل لفين، وإيه اللي واقف معاه. محدش يستنى حد، واللي يخلص يبعت للمراجعة.',time:now()});
- log('📣','المدير دعا لاجتماع سريع');render();toast('📣 الاجتماع بدأ في غرفة الاجتماع العام');
- document.querySelector('.lower').scrollIntoView({behavior:'smooth'})}
+
+const BOSS={id:'boss',name:'عبدالله',role:'صاحب الشركة',c:'#f5b93f'};
+const _mem=mem;
+function mem2(id){return id==='boss'?BOSS:_mem(id)}
+function setKey(){const k=prompt('حط مفتاح Gemini API بتاعك (بيتحفظ في متصفحك بس، ومش بيتبعت لأي حد غير Google):',localStorage.getItem('gemini-key')||'');
+ if(k===null)return;localStorage.setItem('gemini-key',k.trim());toast(k.trim()?'🔑 اتحفظ، Gemini هيرد بمفتاحك على طول':'اتشال المفتاح')}
+async function askAI(member,text){
+ const persona=`انت ${member.name}، ${member.role} في شركة مساعدين ذكاء اصطناعي بتاعة عبدالله، مدرس رياضيات مصري. رد بالعامية المصرية البسيطة، قصير ومفيد، في دورك بس. متقولش انك نموذج لغوي.`;
+ const key=(localStorage.getItem('gemini-key')||'').trim();
+ if(key){
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),
+   {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:persona}]},contents:[{parts:[{text}]}]})});
+  if(!r.ok)throw new Error('gemini '+r.status);
+  const j=await r.json();return j.candidates[0].content.parts.map(p=>p.text).join('').trim();
+ }
+ const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(persona+'\n\nعبدالله بيقولك: '+text)+'?model=openai-fast');
+ const t=(await r.text()).trim();
+ if(!r.ok||/Free limit|error/i.test(t.slice(0,60)))throw new Error('busy');
+ return t;
+}
+function localReply(m,text){
+ const map={m1:'استلمت يا مستر، هوزعها على صاحبها وأراجعها قبل ما توصلك.',
+ m2:'استلمت، هجمع المطلوب من المصادر وأرتبه سهل لصعب.',
+ m3:'استلمت، هظبط الهيكل والتنسيق على العينة المعتمدة.',
+ m4:'استلمت، هعمل عينة الأول لاعتمادك قبل الشغل الكامل.',
+ m5:'استلمت، هشتغل على المحتوى وأبعت أول جزء للمراجعة.',
+ gem:'استلمت يا مستر، هشتغل عليها وأرجعلك بالنتيجة.',
+ cla:'استلمت، هراجعها وأطلعها بأحسن صياغة.',
+ gpt:'استلمت، هبدأ فيها على طول.',
+ dsk:'استلمت، هحللها وأرجعلك بالخلاصة.'};
+ return (map[m.id]||'استلمت يا مستر.')+' (الرد السريع شغال، ولو حطيت مفتاح Gemini من زرار 🔑 هرد عليك بذكاء كامل)';
+}
+let busy=false;
+async function replyFrom(memberId,text,r){
+ const m=mem2(memberId);
+ S.msgs.push({room:r,who:memberId,text:'بيكتب… ✍️',time:now()});render();
+ const i=S.msgs.length-1;let ans;
+ try{ans=await askAI(m,text)}catch(e){ans=localReply(m,text)}
+ S.msgs[i].text=ans;S.msgs[i].time=now();
+ log('💬',`${m.name} رد في ${rm(r).name}`);render();
+}
+async function sendMsg(){const v=$('msgIn').value.trim();if(!v||busy)return;busy=true;
+ const r=room==='all'?'general':room,who=$('sender').value;
+ S.msgs.push({room:r,who:'boss',text:v,time:now()});$('msgIn').value='';render();
+ await replyFrom(who,v,r);busy=false}
+async function meeting(){if(busy)return;busy=true;room='general';
+ S.msgs.push({room:'general',who:'boss',text:'📣 اجتماع سريع يا فريق: كل واحد يقول وصل لفين، وإيه اللي واقف معاه.',time:now()});
+ log('📣','عبدالله دعا لاجتماع سريع');render();
+ document.querySelector('.lower').scrollIntoView();
+ await replyFrom('m1','اجتماع سريع: قول وصلت لفين ووزع الشغل على الفريق في سطرين','general');
+ busy=false}
+
 function openModal(){$('modal').classList.add('open');setTimeout(()=>$('fTitle').focus(),60)}
 function closeModal(){$('modal').classList.remove('open')}
 function addTask(){const t=$('fTitle').value.trim();if(!t){toast('اكتب عنوان المهمة الأول ✍️');return}
