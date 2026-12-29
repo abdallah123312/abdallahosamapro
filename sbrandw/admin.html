@@ -155,7 +155,7 @@ function adminForm(){
     </label>
     <button class="btn" id="saveCollection" type="submit">حفظ الكولكشن</button>
     <p class="msg" id="addMsg"></p>
-    <p class="msg" style="font-weight:700;color:#7a4a63">الصور بتترفع على Supabase في bucket اسمه photos، وروابطها بتتسجل في جدول products. لو Supabase رفض الرفع أو الحفظ، هتظهر رسالة بالسبب ومش هيتسجل منتج بصور ناقصة.</p>
+    <p class="msg" style="font-weight:700;color:#7a4a63">اختاري الصور ودوسي حفظ، وهي هتظهر في المتجر على طول.</p>
   </form>`;
 
   const form = document.getElementById("addForm");
@@ -218,18 +218,36 @@ function adminForm(){
     selected.forEach(x=>URL.revokeObjectURL(x.url)); selected=[]; renderPreview(); msg.textContent="";
   };
 
+  async function shrink(file){
+    try{
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, 1600/Math.max(bmp.width,bmp.height));
+      if(scale>=1 && file.size<900*1024) return file;
+      const c=document.createElement("canvas");
+      c.width=Math.round(bmp.width*scale); c.height=Math.round(bmp.height*scale);
+      c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+      const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.82));
+      return blob || file;
+    }catch{ return file; }
+  }
   async function uploadOne(item,index,total){
-    const ext = (item.file.name.split(".").pop() || item.file.type.split("/").pop() || "jpg")
-      .toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+    const body = await shrink(item.file);
+    const ext = body.type==="image/jpeg" ? "jpg" : ((item.file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg");
     const path = `collection/${Date.now()}-${crypto.randomUUID()}.${ext}`;
     msg.textContent = `جاري رفع صورة ${index+1} من ${total}...`;
-    const r = await fetch(SUPABASE_URL + "/storage/v1/object/photos/" + path.split("/").map(encodeURIComponent).join("/"), {
-      method:"POST",
-      headers:{apikey:SUPABASE_ANON_KEY, Authorization:"Bearer "+SUPABASE_ANON_KEY,
-               "Content-Type":item.file.type || "application/octet-stream", "x-upsert":"false"},
-      body:item.file
-    });
-    if(!r.ok) throw new Error("رفع الصورة اترفض من Supabase Storage (" + r.status + "): " + (await r.text()).slice(0,220));
+    let r;
+    for(let attempt=0;attempt<3;attempt++){
+      try{
+        r = await fetch(SUPABASE_URL + "/storage/v1/object/photos/" + path.split("/").map(encodeURIComponent).join("/"), {
+          method:"POST",
+          headers:{apikey:SUPABASE_ANON_KEY, Authorization:"Bearer "+SUPABASE_ANON_KEY,
+                   "Content-Type":body.type || "application/octet-stream", "x-upsert":"true"},
+          body
+        });
+        break;
+      }catch(e){ if(attempt===2) throw e; await new Promise(res=>setTimeout(res,1200)); }
+    }
+    if(!r.ok) throw new Error("الصورة مترفعتش، جربي تاني.");
     return SUPABASE_URL + "/storage/v1/object/public/photos/" + path.split("/").map(encodeURIComponent).join("/");
   }
   async function collectUrls(formData){
@@ -250,9 +268,9 @@ function adminForm(){
       body:JSON.stringify(body)
     });
     const text = await r.text();
-    if(!r.ok) throw new Error("الحفظ اترفض من Supabase (" + r.status + "): " + text.slice(0,220));
+    if(!r.ok) throw new Error("الحفظ مكملش، جربي تاني.");
     let data = []; try{ data = JSON.parse(text); }catch{}
-    if(Array.isArray(data) && !data.length) throw new Error("Supabase مقبلش الحفظ فعليًا (غالبًا صلاحيات RLS للكتابة).");
+    if(Array.isArray(data) && !data.length) throw new Error("الحفظ مكملش، جربي تاني.");
     return data;
   }
 
@@ -298,7 +316,7 @@ function adminForm(){
       selected.forEach(x=>URL.revokeObjectURL(x.url)); selected=[]; renderPreview();
       form.reset(); updateMode(); load();
     }catch(err){
-      msg.textContent = err.message + " الصور اللي اخترتيها لسه موجودة في المعاينة، تقدري تحاولي تاني.";
+      msg.textContent = "حصلت مشكلة في الرفع، الصور لسه موجودة هنا، دوسي حفظ تاني.";
     }finally{
       saveBtn.disabled = false;
     }
