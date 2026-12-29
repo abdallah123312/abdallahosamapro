@@ -97,7 +97,7 @@ async function hash(s){
 }
 const adminBody = document.getElementById("adminBody");
 function showLogin(notice){
-  const saved = localStorage.getItem("sbrandw_admin_hash");
+  const saved = localStorage.getItem("sbrandw_admin_hash_v2");
   adminBody.innerHTML = `<form id="passForm">
     <p class="msg">${saved ? "دخّلي كلمة سر لوحة التحكم." : "اختاري كلمة سر جديدة للوحة التحكم على الجهاز ده."}</p>
     ${notice ? `<p class="msg" style="color:#6d174d">${esc(notice)}</p>` : ""}
@@ -110,14 +110,14 @@ function showLogin(notice){
     const value = document.getElementById("pass").value;
     if(!value.trim()){ document.getElementById("passMsg").textContent = "اكتبي كلمة السر الأول."; return; }
     const h = await hash(value);
-    if(!localStorage.getItem("sbrandw_admin_hash")){ localStorage.setItem("sbrandw_admin_hash",h); adminForm(); }
-    else if(h===localStorage.getItem("sbrandw_admin_hash")) adminForm();
+    if(!localStorage.getItem("sbrandw_admin_hash_v2")){ localStorage.setItem("sbrandw_admin_hash_v2",h); adminForm(); }
+    else if(h===localStorage.getItem("sbrandw_admin_hash_v2")) adminForm();
     else document.getElementById("passMsg").textContent = "كلمة السر غلط. دوسي «نسيت كلمة السر / إعادة تعيين» واختاري واحدة جديدة.";
   };
   const resetBtn = document.getElementById("resetPass");
   if(resetBtn) resetBtn.onclick = ()=>{
     if(!confirm("هنمسح كلمة سر اللوحة من الجهاز ده، وبعدها تختاري كلمة سر جديدة على طول. أكمل؟")) return;
-    localStorage.removeItem("sbrandw_admin_hash");
+    localStorage.removeItem("sbrandw_admin_hash_v2");
     showLogin("اتمسحت كلمة السر القديمة ✅ اختاري كلمة سر جديدة ودوسي تعيين.");
   };
 };
@@ -170,7 +170,7 @@ function adminForm(){
   </form>`;
   document.getElementById("resetPassInside").onclick = ()=>{
     if(!confirm("هنمسح كلمة سر اللوحة من الجهاز ده، وبعدها تختاري كلمة سر جديدة على طول. أكمل؟")) return;
-    localStorage.removeItem("sbrandw_admin_hash");
+    localStorage.removeItem("sbrandw_admin_hash_v2");
     showLogin("اتمسحت كلمة السر القديمة ✅ اختاري كلمة سر جديدة ودوسي تعيين.");
   };
 
