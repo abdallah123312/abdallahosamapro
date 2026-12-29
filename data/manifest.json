@@ -57,5 +57,12 @@
    "assets-lulu.webp.00.b64.txt"
   ],
   "size": 172020
+ },
+ {
+  "out": "sbrandw/index.html",
+  "chunks": [
+   "sbrandw-index.html.00.b64.txt"
+  ],
+  "size": 15721
  }
 ]
