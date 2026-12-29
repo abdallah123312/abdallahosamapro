@@ -1,7 +1,8 @@
 /* ============================================================
    ســـBrandـــو — Storefront & Admin Dashboard Application
-   Storage: IndexedDB (high capacity for uploaded clothing photos)
-            with automatic localStorage fallback.
+   Products: Supabase (public.products + photos bucket) — visible to all visitors.
+   Admin: separate unlinked page /admin.html, password set on first use per device.
+   Cart/favorites/settings/orders: local to the device (IndexedDB/localStorage).
    ============================================================ */
 
 (function () {
@@ -11,6 +12,10 @@
   const DB_VERSION = 1;
   const STORE_NAME = "state";
   const STATE_KEY = "soBrandAppState_v1";
+  const SUPABASE_URL = "https://pnasikvjvrdktioctiwk.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuYXNpa3ZqdnJka3Rpb2N0aXdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDA1MzAsImV4cCI6MjExNDExNjUzMH0.r7zZzLfmKPJrhI6GOW94gNW923CnzLBh3fVVwnI9-64";
+  const IS_ADMIN_PAGE = /\/admin(\.html)?\/?$/.test(window.location.pathname);
+  const ADMIN_HASH_KEY = "sbrandw_admin_hash_v2";
 
   // Allow self-contained builds to inject base64 assets via window.SO_BRAND_ASSETS
   const ASSETS = window.SO_BRAND_ASSETS || {
@@ -79,112 +84,10 @@
       shippingCairo: 55,
       shippingOther: 80,
       freeShippingThreshold: 2000,
-      adminPin: "1234",
     },
     categories: ["فساتين", "طقوم وخروج", "بليزرات وجاكيتات", "عبايات وكارديجان"],
-    products: [
-      {
-        id: "sb-101",
-        name: "فستان ساتان بليسيه عنابي",
-        category: "فساتين",
-        price: 1150,
-        oldPrice: 1350,
-        badge: "الأكثر مبيعاً",
-        status: "available",
-        featured: true,
-        sizes: ["S", "M", "L", "XL"],
-        colors: [
-          { name: "عنابي", hex: "#5C1D24" },
-          { name: "أسود", hex: "#231F20" },
-        ],
-        image: ASSETS.prod_burgundy,
-        description:
-          "فستان ماكسي أنيق من الساتان الناعم بقصة بليسيه انسيابية وأكمام طويلة بأساور مع حزام خصر رفيع يبرز أناقتك في الخروجات والمناسبات.",
-        createdAt: Date.now() - 400000,
-      },
-      {
-        id: "sb-102",
-        name: "طقم كتان بينك قطعتين",
-        category: "طقوم وخروج",
-        price: 980,
-        oldPrice: null,
-        badge: "جديد",
-        status: "available",
-        featured: true,
-        sizes: ["S", "M", "L", "XL"],
-        colors: [
-          { name: "بينك هادي", hex: "#E4B7B8" },
-          { name: "بيج رملي", hex: "#D4C2AE" },
-        ],
-        image: ASSETS.prod_blush,
-        description:
-          "طقم عملي ومريح من الكتان الطبيعي مكوّن من قميص بقصة واسعة وبنطلون وايد ليج. مثالي لإطلالة صباحية راقية ومختلفة.",
-        createdAt: Date.now() - 300000,
-      },
-      {
-        id: "sb-103",
-        name: "بليزر أوف وايت بأزرار لولي",
-        category: "بليزرات وجاكيتات",
-        price: 1290,
-        oldPrice: 1490,
-        badge: "عرض خاص",
-        status: "low",
-        featured: true,
-        sizes: ["S", "M", "L"],
-        colors: [
-          { name: "أوف وايت", hex: "#F1EAE0" },
-          { name: "شامبين", hex: "#D7C2AE" },
-        ],
-        image: ASSETS.prod_cream,
-        description:
-          "بليزر مفصّل بقصة أوفرسايز أنيقة مع أزرار لولي ناعمة وتبطين داخلي متقن. يتنسق بسهولة مع البنطلونات القماش أو الجينز لإطلالة شيك.",
-        createdAt: Date.now() - 200000,
-      },
-      {
-        id: "sb-104",
-        name: "كارديجان شيفون موف هادي",
-        category: "عبايات وكارديجان",
-        price: 760,
-        oldPrice: null,
-        badge: "جديد",
-        status: "available",
-        featured: true,
-        sizes: ["Free Size"],
-        colors: [
-          { name: "موف ترابي", hex: "#9E8484" },
-          { name: "كريمي", hex: "#F2E9E1" },
-        ],
-        image: ASSETS.prod_mauve,
-        description:
-          "كارديجان مفتوح واسع من الشيفون الخفيف الانسيابي، إضافة ناعمة ومحتشمة لدولابك بتدي لمسة فخامة بسيطة لأي أوتفت.",
-        createdAt: Date.now() - 100000,
-      },
-    ],
-    orders: [
-      {
-        id: "SB-1001",
-        customerName: "نورهان أحمد",
-        phone: "01000000000",
-        governorate: "القاهرة",
-        address: "مدينة نصر - شارع عباس العقاد (طلب تجريبي)",
-        notes: "الاتصال قبل التسليم بنصف ساعة",
-        items: [
-          {
-            productId: "sb-101",
-            name: "فستان ساتان بليسيه عنابي",
-            size: "M",
-            color: "عنابي",
-            qty: 1,
-            price: 1150,
-          },
-        ],
-        subtotal: 1150,
-        shipping: 55,
-        total: 1205,
-        status: "new",
-        createdAt: Date.now() - 86400000,
-      },
-    ],
+    products: [],
+    orders: [],
     favorites: [],
     cart: [],
   });
@@ -385,7 +288,152 @@
   }
 
   async function persist() {
-    await savePersistedState(state);
+    const { products, ...localOnly } = state; // products live in Supabase
+    await savePersistedState(localOnly);
+  }
+
+  // ==================== Supabase (products) ====================
+  function sbHeaders(extra) {
+    return { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY, ...(extra || {}) };
+  }
+  async function sbFetch(path, opts) {
+    const r = await fetch(SUPABASE_URL + path, { ...(opts || {}), headers: sbHeaders((opts || {}).headers) });
+    if (!r.ok) throw new Error("Supabase " + r.status);
+    const txt = await r.text();
+    return txt ? JSON.parse(txt) : null;
+  }
+  const splitList = (v) =>
+    Array.isArray(v) ? v : String(v || "").split(/[،,]/).map((x) => x.trim()).filter(Boolean);
+  function rowImages(row) {
+    let a = [];
+    if (Array.isArray(row.images)) a = row.images;
+    else if (typeof row.images === "string" && row.images.trim()) {
+      try { const j = JSON.parse(row.images); a = Array.isArray(j) ? j : [row.images]; }
+      catch (_) { a = row.images.split(",").map((x) => x.trim()).filter(Boolean); }
+    }
+    if (row.image_url) a.unshift(row.image_url);
+    return [...new Set(a.filter(Boolean))];
+  }
+  function rowToProduct(row) {
+    const colors = splitList(row.colors);
+    return {
+      id: row.id,
+      name: row.name || "منتج",
+      category: row.category || "أخرى",
+      price: Number(row.price) || 0,
+      oldPrice: row.old_price ? Number(row.old_price) : null,
+      badge: "",
+      status: row.sold_out ? "out" : "available",
+      featured: false,
+      sizes: splitList(row.sizes).length ? splitList(row.sizes) : ["Free Size"],
+      colors: colors.length ? colors.map((name) => ({ name, hex: "#5C1D24" })) : [{ name: "الافتراضي", hex: "#5C1D24" }],
+      image: rowImages(row)[0] || ASSETS.prod_burgundy,
+      images: rowImages(row),
+      description: row.description || "",
+      createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+    };
+  }
+  function productToRow(p) {
+    return {
+      name: p.name,
+      category: p.category,
+      price: Number(p.price) || 0,
+      old_price: p.oldPrice ? Number(p.oldPrice) : null,
+      description: p.description || "",
+      sizes: (p.sizes || []).join(", "),
+      colors: (p.colors || []).map((c) => c.name).join(", "),
+      image_url: p.image || null,
+      images: p.images && p.images.length ? p.images : p.image ? [p.image] : [],
+      available: true,
+      sold_out: p.status === "out",
+    };
+  }
+  async function loadProductsFromSupabase() {
+    const rows = await sbFetch("/rest/v1/products?select=*&order=created_at.desc");
+    state.products = (rows || []).filter((r) => r.available !== false).map(rowToProduct);
+    for (const p of state.products) {
+      if (p.category && !state.categories.includes(p.category)) state.categories.push(p.category);
+    }
+    return state.products;
+  }
+  async function uploadImageToSupabase(dataUrl) {
+    const blob = await (await fetch(dataUrl)).blob();
+    const ext = blob.type.includes("png") ? "png" : "jpg";
+    const name = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())) + "." + ext;
+    let lastErr;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const r = await fetch(SUPABASE_URL + "/storage/v1/object/photos/" + name, {
+          method: "POST",
+          headers: sbHeaders({ "Content-Type": blob.type || "image/jpeg" }),
+          body: blob,
+        });
+        if (!r.ok) throw new Error("رفع الصورة فشل (" + r.status + ")");
+        return SUPABASE_URL + "/storage/v1/object/public/photos/" + name;
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error("رفع الصورة فشل");
+  }
+  async function saveProductToSupabase(payload, existing) {
+    if (payload.image && payload.image.startsWith("data:")) {
+      payload.image = await uploadImageToSupabase(payload.image);
+      payload.images = [payload.image];
+    }
+    const row = productToRow(payload);
+    let rows;
+    if (existing) {
+      rows = await sbFetch("/rest/v1/products?id=eq." + encodeURIComponent(existing.id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+        body: JSON.stringify(row),
+      });
+      if (!rows || !rows.length) throw new Error("التعديل ما اتحفظش");
+    } else {
+      rows = await sbFetch("/rest/v1/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+        body: JSON.stringify(row),
+      });
+      if (!rows || !rows.length) throw new Error("المنتج ما اتحفظش");
+    }
+    const saved = rowToProduct(rows[0]);
+    saved.badge = payload.badge || "";
+    saved.featured = Boolean(payload.featured);
+    if (payload.status === "low") saved.status = "low";
+    saved.colors = payload.colors;
+    return saved;
+  }
+  async function patchProductInSupabase(p) {
+    const rows = await sbFetch("/rest/v1/products?id=eq." + encodeURIComponent(p.id), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+      body: JSON.stringify({
+        price: Number(p.price) || 0,
+        old_price: p.oldPrice ? Number(p.oldPrice) : null,
+        sold_out: p.status === "out",
+        available: true,
+      }),
+    });
+    if (!rows || !rows.length) throw new Error("التحديث ما اتحفظش");
+  }
+  async function deleteProductFromSupabase(id) {
+    try {
+      const rows = await sbFetch("/rest/v1/products?id=eq." + encodeURIComponent(id), {
+        method: "DELETE",
+        headers: { Prefer: "return=representation" },
+      });
+      if (rows && rows.length) return;
+    } catch (_) { /* fall through to soft delete */ }
+    const rows = await sbFetch("/rest/v1/products?id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+      body: JSON.stringify({ available: false, sold_out: true }),
+    });
+    if (!rows || !rows.length) throw new Error("الحذف ما تمش");
+  }
+  async function hashPassword(value) {
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
 
   // Compress uploaded images cleanly via Canvas
@@ -455,6 +503,11 @@
     const storeRoot = document.getElementById("storeView");
     const adminRoot = document.getElementById("adminView");
 
+    if (IS_ADMIN_PAGE && !adminAuthed) {
+      storeRoot.hidden = true;
+      adminRoot.hidden = true;
+      return;
+    }
     if (viewMode === "admin" && adminAuthed) {
       storeRoot.hidden = true;
       adminRoot.hidden = false;
@@ -547,10 +600,6 @@
             <button class="icon-btn" id="openCartBtn" aria-label="سلة الطلبات" title="سلة الطلبات">
               ${ICONS.bag}
               ${cartCount ? `<span class="count-badge">${cartCount}</span>` : ""}
-            </button>
-            <button class="admin-entry-btn" id="openAdminLoginBtn" title="لوحة التحكم">
-              ${ICONS.sliders}
-              <span>لوحة التحكم</span>
             </button>
           </div>
         </div>
@@ -707,8 +756,7 @@
                 <li><a href="#top">الرئيسية</a></li>
                 <li><a href="#collection">المجموعة والأسعار</a></li>
                 <li><a href="#story">عن البراند</a></li>
-                <li><button type="button" id="footerAdminBtn">${ICONS.sliders} لوحة التحكم</button></li>
-              </ul>
+                </ul>
             </div>
             <div>
               <h3 class="footer-title">تابعينا واطلبي من هنا</h3>
@@ -739,7 +787,8 @@
   function renderCategoryPills() {
     const pillsWrap = document.getElementById("categoryPills");
     if (!pillsWrap) return;
-    const pills = ["الكل", ...state.categories, "الأكثر مبيعاً", "عروض خاصة"];
+    const catsWithProducts = state.categories.filter((c) => state.products.some((p) => p.category === c));
+    const pills = ["الكل", ...catsWithProducts, "الأكثر مبيعاً", "عروض خاصة"];
     pillsWrap.innerHTML = pills
       .map(
         (cat) => `
@@ -950,8 +999,6 @@
     }
 
     document.getElementById("openCartBtn")?.addEventListener("click", openCartDrawer);
-    document.getElementById("openAdminLoginBtn")?.addEventListener("click", openAdminAccess);
-    document.getElementById("footerAdminBtn")?.addEventListener("click", openAdminAccess);
     document.getElementById("openMobileMenu")?.addEventListener("click", openMobileNav);
   }
 
@@ -971,7 +1018,6 @@
             <a href="#collection" data-mnav>المجموعة والأسعار</a>
             <a href="#story" data-mnav>عن البراند</a>
             <a href="#contact" data-mnav>تواصلي معانا</a>
-            <button type="button" id="mobileAdminBtn">${ICONS.sliders} لوحة التحكم</button>
           </div>
           <div style="margin-top:auto;display:flex;gap:0.5rem;">
             <a href="${escapeHtml(safeUrl(s.facebookUrl))}" target="_blank" rel="noopener" class="social-pill" style="flex:1;justify-content:center;">${ICONS.facebook}</a>
@@ -985,10 +1031,6 @@
     document.getElementById("closeMobileNavBg").addEventListener("click", close);
     document.getElementById("closeMobileNavBtn").addEventListener("click", close);
     host.querySelectorAll("[data-mnav]").forEach((a) => a.addEventListener("click", close));
-    document.getElementById("mobileAdminBtn").addEventListener("click", () => {
-      close();
-      openAdminAccess();
-    });
   }
 
   async function toggleFavorite(id) {
@@ -1415,62 +1457,71 @@
 
   // ==================== Admin Login & Dashboard ====================
   function openAdminAccess() {
+    if (!IS_ADMIN_PAGE) return;
     if (adminAuthed) {
       viewMode = "admin";
       renderApp();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0 });
       return;
     }
-
+    const savedHash = localStorage.getItem(ADMIN_HASH_KEY);
     const host = document.getElementById("modalHost");
     host.innerHTML = `
       <div class="modal-backdrop" id="loginBackdrop">
         <div class="modal-card modal-card-sm">
           <div class="modal-header">
             <h3>دخول لوحة التحكم</h3>
-            <button class="icon-btn" id="closeLoginBtn" aria-label="إغلاق">${ICONS.close}</button>
           </div>
           <form class="modal-body" id="adminLoginForm">
             <div style="text-align:center;margin-bottom:1rem;">
               <div style="width:48px;height:48px;border-radius:50%;background:var(--bg-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 0.65rem;">
                 ${ICONS.lock}
               </div>
-              <p style="margin:0;font-size:0.88rem;color:var(--ink-soft);">أدخلي كلمة المرور لإدارة المنتجات والأسعار والطلبات</p>
+              <p style="margin:0;font-size:0.88rem;color:var(--ink-soft);">${savedHash ? "أدخلي كلمة المرور لإدارة المنتجات والأسعار" : "أول مرة هنا: اختاري كلمة سر للوحة التحكم على الجهاز ده"}</p>
             </div>
             <div class="form-group" style="margin-bottom:0.85rem;">
               <label for="adminPinInput">كلمة المرور</label>
-              <input id="adminPinInput" type="password" class="form-control" placeholder="أدخلي كلمة المرور..." autofocus required />
+              <input id="adminPinInput" type="password" class="form-control" placeholder="أدخلي كلمة المرور..." autocomplete="${savedHash ? "current-password" : "new-password"}" autofocus required />
             </div>
-            <div class="info-note" style="margin-bottom:1rem;">
-              كلمة المرور الافتراضية للتجربة: <strong>1234</strong><br/>
-              تقدري تغيريها في أي وقت من قسم <strong>الإعدادات</strong> داخل لوحة التحكم.
-            </div>
-            <p id="loginErr" style="color:var(--danger);font-size:0.82rem;margin:-0.4rem 0 0.7rem;" hidden>كلمة المرور غير صحيحة</p>
-            <button type="submit" class="btn btn-primary btn-block">دخول</button>
+            ${savedHash ? "" : `<div class="form-group" style="margin-bottom:0.85rem;">
+              <label for="adminPinConfirm">تأكيد كلمة المرور</label>
+              <input id="adminPinConfirm" type="password" class="form-control" placeholder="اكتبيها تاني..." autocomplete="new-password" required />
+            </div>`}
+            <p id="loginErr" style="color:var(--danger);font-size:0.82rem;margin:-0.4rem 0 0.7rem;" hidden></p>
+            <button type="submit" class="btn btn-primary btn-block">${savedHash ? "دخول" : "تعيين كلمة السر والدخول"}</button>
+            ${savedHash ? `<button type="button" class="btn btn-soft btn-block" id="resetAdminPassBtn" style="margin-top:0.5rem;">نسيت كلمة السر / إعادة تعيين</button>` : ""}
+            <a href="/" class="btn btn-soft btn-block" style="margin-top:0.5rem;text-align:center;">رجوع للمتجر</a>
           </form>
         </div>
       </div>
     `;
-
-    const close = () => (host.innerHTML = "");
-    document.getElementById("closeLoginBtn").addEventListener("click", close);
-    document.getElementById("loginBackdrop").addEventListener("click", (e) => {
-      if (e.target.id === "loginBackdrop") close();
+    const err = (msg) => {
+      const el = document.getElementById("loginErr");
+      el.textContent = msg;
+      el.hidden = false;
+    };
+    document.getElementById("resetAdminPassBtn")?.addEventListener("click", () => {
+      if (!confirm("هنمسح كلمة سر اللوحة من الجهاز ده، وبعدها تختاري كلمة سر جديدة على طول. أكمل؟")) return;
+      localStorage.removeItem(ADMIN_HASH_KEY);
+      openAdminAccess();
     });
-
-    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const entered = document.getElementById("adminPinInput").value.trim();
-      if (entered === String(state.settings.adminPin || "1234")) {
-        adminAuthed = true;
-        viewMode = "admin";
-        close();
-        renderApp();
-        window.scrollTo({ top: 0 });
-        showToast("أهلاً بيكي في لوحة التحكم", "success");
-      } else {
-        document.getElementById("loginErr").hidden = false;
+      const entered = document.getElementById("adminPinInput").value;
+      if (!entered.trim()) return err("اكتبي كلمة السر الأول");
+      const h = await hashPassword(entered);
+      if (!savedHash) {
+        if (entered !== document.getElementById("adminPinConfirm").value) return err("كلمتين السر مش زي بعض");
+        localStorage.setItem(ADMIN_HASH_KEY, h);
+      } else if (h !== savedHash) {
+        return err("كلمة المرور غير صحيحة");
       }
+      adminAuthed = true;
+      viewMode = "admin";
+      host.innerHTML = "";
+      renderApp();
+      window.scrollTo({ top: 0 });
+      showToast("أهلاً بيكي في لوحة التحكم", "success");
     });
   }
 
@@ -1534,21 +1585,15 @@
       });
     });
 
-    document.getElementById("exitToStoreBtn")?.addEventListener("click", () => {
-      viewMode = "store";
-      renderApp();
-      window.scrollTo({ top: 0 });
-    });
-    document.getElementById("mobileExitAdminBtn")?.addEventListener("click", () => {
-      viewMode = "store";
-      renderApp();
-      window.scrollTo({ top: 0 });
-    });
+    const exitToStore = () => { window.location.href = "/"; };
+    document.getElementById("exitToStoreBtn")?.addEventListener("click", exitToStore);
+    document.getElementById("mobileExitAdminBtn")?.addEventListener("click", exitToStore);
     document.getElementById("logoutAdminBtn")?.addEventListener("click", () => {
       adminAuthed = false;
       viewMode = "store";
       renderApp();
       showToast("تم تسجيل الخروج");
+      openAdminAccess();
     });
 
     const content = document.getElementById("adminMainContent");
@@ -1774,8 +1819,14 @@
         const val = Number(inp.value);
         if (p && val >= 0) {
           p.price = val;
-          await persist();
-          showToast(`تم تحديث سعر "${p.name}"`, "success");
+          try {
+            await patchProductInSupabase(p);
+            showToast(`تم تحديث سعر "${p.name}"`, "success");
+          } catch (_) {
+            showToast("السعر ما اتحفظش، جرّبي تاني", "error");
+            await loadProductsFromSupabase().catch(() => {});
+            renderAdminView();
+          }
         }
       });
     });
@@ -1786,8 +1837,14 @@
         if (p) {
           const val = Number(inp.value);
           p.oldPrice = val > 0 ? val : null;
-          await persist();
-          showToast(`تم تحديث سعر الخصم لـ "${p.name}"`, "success");
+          try {
+            await patchProductInSupabase(p);
+            showToast(`تم تحديث سعر الخصم لـ "${p.name}"`, "success");
+          } catch (_) {
+            showToast("التحديث ما اتحفظش، جرّبي تاني", "error");
+            await loadProductsFromSupabase().catch(() => {});
+            renderAdminView();
+          }
         }
       });
     });
@@ -1797,8 +1854,14 @@
         const p = state.products.find((x) => x.id === sel.dataset.inlineStatus);
         if (p) {
           p.status = sel.value;
-          await persist();
-          showToast("تم تحديث حالة التوفر", "success");
+          try {
+            await patchProductInSupabase(p);
+            showToast("تم تحديث حالة التوفر", "success");
+          } catch (_) {
+            showToast("التحديث ما اتحفظش، جرّبي تاني", "error");
+            await loadProductsFromSupabase().catch(() => {});
+            renderAdminView();
+          }
         }
       });
     });
@@ -1813,16 +1876,19 @@
         if (!src) return;
         const copy = {
           ...src,
-          id: "sb-" + Date.now(),
           name: `${src.name} (نسخة)`,
           colors: (src.colors || []).map((c) => ({ ...c })),
           sizes: [...(src.sizes || [])],
           createdAt: Date.now(),
         };
-        state.products.unshift(copy);
-        await persist();
-        renderAdminView();
-        showToast("تم نسخ القطعة — عدّلي بياناتها بسهولة", "success");
+        try {
+          const saved = await saveProductToSupabase(copy, null);
+          state.products.unshift(saved);
+          renderAdminView();
+          showToast("تم نسخ القطعة — عدّلي بياناتها بسهولة", "success");
+        } catch (_) {
+          showToast("النسخ ما تمش، جرّبي تاني", "error");
+        }
       });
     });
 
@@ -1832,12 +1898,17 @@
         const p = state.products.find((x) => x.id === id);
         if (!p) return;
         if (confirm(`متأكدة إنك عايزة تحذفي "${p.name}"؟`)) {
-          state.products = state.products.filter((x) => x.id !== id);
-          state.cart = state.cart.filter((i) => i.productId !== id);
-          state.favorites = state.favorites.filter((fid) => fid !== id);
-          await persist();
-          renderAdminView();
-          showToast("تم حذف القطعة");
+          try {
+            await deleteProductFromSupabase(id);
+            state.products = state.products.filter((x) => x.id !== id);
+            state.cart = state.cart.filter((i) => i.productId !== id);
+            state.favorites = state.favorites.filter((fid) => fid !== id);
+            await persist();
+            renderAdminView();
+            showToast("تم حذف القطعة");
+          } catch (_) {
+            showToast("الحذف ما تمش، جرّبي تاني", "error");
+          }
         }
       });
     });
@@ -2106,19 +2177,26 @@
         createdAt: existing ? existing.createdAt : Date.now(),
       };
 
-      if (existing) {
-        const idx = state.products.findIndex((p) => p.id === existing.id);
-        state.products[idx] = payload;
-        showToast("تم حفظ تعديلات القطعة", "success");
-      } else {
-        state.products.unshift(payload);
-        showToast("تم نشر القطعة في المتجر بنجاح!", "success");
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "جاري الحفظ..."; }
+      try {
+        const saved = await saveProductToSupabase(payload, existing);
+        if (existing) {
+          const idx = state.products.findIndex((p) => p.id === existing.id);
+          if (idx >= 0) state.products[idx] = saved;
+          showToast("تم حفظ تعديلات القطعة", "success");
+        } else {
+          state.products.unshift(saved);
+          showToast("تم نشر القطعة في المتجر بنجاح!", "success");
+        }
+        if (!state.categories.includes(saved.category)) state.categories.push(saved.category);
+        close();
+        adminTab = "products";
+        renderAdminView();
+      } catch (err) {
+        showToast("الحفظ ما تمش — اتأكدي من النت وجرّبي تاني", "error");
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = existing ? "حفظ التعديلات" : "نشر القطعة في المتجر"; }
       }
-
-      await persist();
-      close();
-      adminTab = "products";
-      renderAdminView();
     });
   }
 
@@ -2127,7 +2205,7 @@
       <div class="admin-topbar">
         <div>
           <h1>إدارة الطلبات</h1>
-          <p>كل طلبات العميلات من الموقع بتتسجل هنا فوراً مع إمكانية متابعة الحالة والرد على واتساب.</p>
+          <p>الطلبات اللي اتعملت من الجهاز ده، مع إمكانية متابعة الحالة والرد على واتساب. طلبات الزوار بتوصل على واتساب/فيسبوك.</p>
         </div>
       </div>
 
@@ -2221,7 +2299,7 @@
       <div class="admin-topbar">
         <div>
           <h1>إدارة الأقسام</h1>
-          <p>أضيفي أقسام جديدة لتنظيم شغلك (مثل: شتوي، سواريه، كاجوال، طرح).</p>
+          <p>أضيفي أقسام جديدة لتنظيم شغلك (مثل: شتوي، سواريه، كاجوال، طرح). القسم بيظهر للزوار لما يبقى فيه منتجات.</p>
         </div>
       </div>
 
@@ -2289,7 +2367,7 @@
       <div class="admin-topbar">
         <div>
           <h1>إعدادات المتجر والنسخ الاحتياطي</h1>
-          <p>تحكمي في نصوص الواجهة، روابط السوشيال ميديا، رقم الواتساب، مصاريف الشحن، وكلمة المرور.</p>
+          <p>تحكمي في نصوص الواجهة، روابط السوشيال ميديا، رقم الواتساب، مصاريف الشحن، وكلمة المرور. ملحوظة: الإعدادات دي بتتحفظ على الجهاز ده، والمنتجات بس هي اللي بتظهر لكل الزوار.</p>
         </div>
       </div>
 
@@ -2370,8 +2448,8 @@
                 <input type="number" min="0" name="freeShippingThreshold" class="form-control" value="${Number(s.freeShippingThreshold || 0)}" />
               </div>
               <div class="form-group">
-                <label>كلمة مرور لوحة التحكم</label>
-                <input type="text" name="adminPin" class="form-control" value="${escapeHtml(s.adminPin)}" required />
+                <label>كلمة مرور جديدة للوحة التحكم (على الجهاز ده)</label>
+                <input type="password" name="adminPin" class="form-control" placeholder="سيبيها فاضية لو مش عايزة تغيريها" autocomplete="new-password" />
               </div>
             </div>
             <div style="margin-top:1.25rem;display:flex;justify-content:flex-end;">
@@ -2434,8 +2512,8 @@
       state.settings.shippingCairo = Number(fd.get("shippingCairo")) || 0;
       state.settings.shippingOther = Number(fd.get("shippingOther")) || 0;
       state.settings.freeShippingThreshold = Number(fd.get("freeShippingThreshold")) || 0;
-      const pin = String(fd.get("adminPin")).trim();
-      if (pin) state.settings.adminPin = pin;
+      const pin = String(fd.get("adminPin") || "");
+      if (pin.trim()) localStorage.setItem(ADMIN_HASH_KEY, await hashPassword(pin));
       await persist();
       renderAdminView();
       showToast("تم حفظ كل الإعدادات بنجاح", "success");
@@ -2448,8 +2526,9 @@
       try {
         const txt = await file.text();
         const parsed = JSON.parse(txt);
-        if (!parsed.products || !parsed.settings) throw new Error("ملف النسخة الاحتياطية غير صحيح");
-        state = { ...DEFAULT_STATE(), ...parsed };
+        if (!parsed.settings) throw new Error("ملف النسخة الاحتياطية غير صحيح");
+        const keepProducts = state.products;
+        state = { ...DEFAULT_STATE(), ...parsed, products: keepProducts };
         await persist();
         renderAdminView();
         showToast("تم استعادة البيانات بنجاح", "success");
@@ -2460,7 +2539,8 @@
 
     document.getElementById("resetDefaultBtn").addEventListener("click", async () => {
       if (confirm("متأكدة إنك عايزة تسترجعي البيانات الافتراضية وتمسحي التعديلات الحالية؟")) {
-        state = DEFAULT_STATE();
+        const keepProducts = state.products;
+        state = { ...DEFAULT_STATE(), products: keepProducts };
         await persist();
         renderAdminView();
         showToast("تم استعادة البيانات الافتراضية");
@@ -2488,14 +2568,24 @@
   // ==================== Boot ====================
   async function init() {
     const saved = await loadPersistedState();
-    if (saved && saved.products && saved.settings) {
+    if (saved && saved.settings) {
+      const { adminPin, ...savedSettings } = saved.settings;
       state = {
         ...DEFAULT_STATE(),
         ...saved,
-        settings: { ...DEFAULT_STATE().settings, ...saved.settings },
+        products: [],
+        orders: (saved.orders || []).filter((o) => o.id !== "SB-1001"),
+        settings: { ...DEFAULT_STATE().settings, ...savedSettings },
       };
     }
     renderApp();
+    try {
+      await loadProductsFromSupabase();
+    } catch (_) {
+      showToast("مش قادرين نحمّل المنتجات دلوقتي، جرّبي تاني بعد شوية", "error");
+    }
+    renderApp();
+    if (IS_ADMIN_PAGE) openAdminAccess();
   }
 
   if (document.readyState === "loading") {
