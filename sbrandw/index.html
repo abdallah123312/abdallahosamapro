@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ســBrandــو | Fashion Wear</title>
+<meta name="description" content="ســBrandــو — أزياء نسائية محتشمة، شحن لجميع محافظات مصر، والطلب عبر رسائل الصفحة.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#fff8f5;color:#3b1530}
+a{text-decoration:none;color:inherit}header{position:sticky;top:0;z-index:5;background:rgba(255,248,245,.95);backdrop-filter:blur(8px);border-bottom:1px solid #f0d9df;padding:14px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:28px;font-weight:900;color:#6d174d}.logo span{color:#c99a2c}nav{display:flex;gap:14px;font-weight:700;font-size:14px}
+.hero{padding:64px 6% 48px;text-align:center;background:radial-gradient(circle at 20% 10%,#f7c9d8,transparent 35%),linear-gradient(135deg,#4a0e35,#7a1c55 55%,#b76e79);color:#fff}
+.hero h1{font-size:clamp(38px,8vw,72px);margin:0 0 12px}.hero p{font-size:clamp(16px,2.5vw,22px);line-height:1.9;margin:0 auto 24px;max-width:720px}
+.btn{display:inline-block;border:0;cursor:pointer;border-radius:999px;padding:13px 24px;font-weight:900;font-family:inherit;background:#c99a2c;color:#2b0a20;margin:4px}
+.btn.alt{background:#fff;color:#6d174d}.btn.ghost{background:transparent;color:#6d174d;border:2px solid #d9a7ba}
+main{max-width:1180px;margin:auto;padding:34px 5% 70px}.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:22px}
+input,select,textarea{width:100%;padding:13px 15px;border:1px solid #e3bcc9;border-radius:14px;font-family:inherit;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.card{background:#fff;border:1px solid #f0d9df;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(109,23,77,.08);cursor:pointer}
+.card img{width:100%;height:300px;object-fit:cover;background:#f6e3e9;display:block}.ph{height:300px;display:grid;place-items:center;background:linear-gradient(135deg,#f7dbe5,#ead9f2);font-size:54px}
+.card .b{padding:16px}.cat{color:#b76e79;font-size:13px;font-weight:800}.card h3{margin:6px 0;font-size:20px}
+.price{font-size:21px;font-weight:900;color:#6d174d}.old{text-decoration:line-through;color:#999;font-size:15px;margin-inline-start:8px}
+.badge{display:inline-block;background:#ffe3e3;color:#9b1c1c;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900}
+.state{text-align:center;padding:50px 10px;color:#7a4a63;font-size:18px;line-height:1.9}
+section.info{background:#fff;border:1px solid #f0d9df;border-radius:24px;padding:26px;margin-top:34px;line-height:2}
+footer{text-align:center;padding:28px;background:#3b0f2b;color:#fff;line-height:2}
+.modal{position:fixed;inset:0;background:rgba(30,5,22,.65);display:none;place-items:center;z-index:20;padding:16px}
+.modal.open{display:grid}.box{background:#fff;border-radius:24px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:24px;position:relative}
+.close{position:absolute;top:12px;inset-inline-end:12px;border:0;background:#f6e3e9;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer}
+.box img.main{width:100%;max-height:460px;object-fit:cover;border-radius:18px;background:#f6e3e9}
+.thumbs{display:flex;gap:8px;margin-top:8px}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:12px;cursor:pointer}
+.chips span{display:inline-block;background:#f9e8ee;border-radius:999px;padding:5px 12px;margin:3px;font-weight:700}
+form{display:grid;gap:12px}label{font-weight:800;font-size:14px}.msg{font-weight:800;line-height:1.8}
+.drop{border:2px dashed #d9a7ba;border-radius:18px;padding:24px 16px;text-align:center;background:#fff8fb;cursor:pointer;line-height:1.9;font-weight:800;color:#6d174d}
+.drop.drag{border-color:#c99a2c;background:#fff3d6}.drop small{display:block;color:#7a4a63;font-weight:700}
+.previewGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.preview{position:relative;border:1px solid #f0d9df;border-radius:14px;overflow:hidden;background:#fff}
+.preview img{width:100%;height:104px;object-fit:cover;display:block}.preview span{display:block;padding:6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview button{position:absolute;top:6px;inset-inline-end:6px;border:0;border-radius:50%;width:30px;height:30px;background:#9b1c1c;color:#fff;font-weight:900;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btn:disabled{opacity:.55;cursor:wait}.hidden{display:none!important}
+@media(max-width:700px){.tools{grid-template-columns:1fr}nav{display:none}.card img,.ph{height:250px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ســ<span>Brand</span>ــو 🎀</div>
+  <nav><a href="#products">المنتجات</a><a href="#order">الطلب والشحن</a><a href="#contact">تواصل</a></nav>
+  <button class="btn ghost" id="adminBtn" type="button">لوحة التحكم</button>
+</header>
+
+<div class="hero">
+  <h1>ســBrandــو</h1>
+  <p>أزياء نسائية محتشمة بذوق راقٍ 🎀<br>شحن لجميع محافظات مصر، والطلب بسهولة عبر رسائل الصفحة.</p>
+  <a class="btn" href="#products">شوفي الكولكشن</a>
+  <a class="btn alt" target="_blank" rel="noopener" href="https://www.facebook.com/profile.php?id=61596427093850">اطلبي من فيسبوك</a>
+</div>
+
+<main>
+  <h2 id="products">المنتجات</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="ابحثي عن منتج...">
+    <select id="cat"><option value="">كل التصنيفات</option></select>
+    <select id="sort">
+      <option value="new">الأحدث</option>
+      <option value="low">السعر: من الأقل</option>
+      <option value="high">السعر: من الأعلى</option>
+    </select>
+  </div>
+  <div id="state" class="state">جاري تحميل المنتجات...</div>
+  <div id="grid" class="grid"></div>
+
+  <section class="info" id="order">
+    <h2>الطلب والشحن</h2>
+    <p>🚚 الشحن متاح لجميع محافظات مصر.<br>💬 الطلب عبر رسائل صفحة فيسبوك أو جروب الواتساب، وابعتي اسم المنتج والمقاس واللون اللي عجبك.</p>
+    <a class="btn" target="_blank" rel="noopener" href="https://www.facebook.com/profile.php?id=61596427093850">فيسبوك</a>
+    <a class="btn alt" target="_blank" rel="noopener" href="https://chat.whatsapp.com/Doka3XkLGiOBfuq5z0FFLM">جروب واتساب</a>
+    <a class="btn alt" target="_blank" rel="noopener" href="https://www.tiktok.com/@somayaelready">تيك توك</a>
+  </section>
+
+  <section class="info" id="contact">
+    <h2>تواصل معانا</h2>
+    <p>تابعينا على فيسبوك وتيك توك عشان تشوفي كل جديد أول بأول 🎀</p>
+  </section>
+</main>
+<footer>ســBrandــو | Fashion Wear 🎀<br>شحن لجميع محافظات مصر</footer>
+
+<div class="modal" id="modal"><div class="box">
+  <button class="close" data-close type="button">×</button>
+  <div id="detail"></div>
+</div></div>
+
+<div class="modal" id="adminModal"><div class="box">
+  <button class="close" data-close-admin type="button">×</button>
+  <h2>لوحة التحكم — المنتجات وكولكشن الصور</h2>
+  <div id="adminBody"></div>
+</div></div>
+
+<script>
+const SUPABASE_URL = "https://pnasikvjvrdktioctiwk.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuYXNpa3ZqdnJka3Rpb2N0aXdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDA1MzAsImV4cCI6MjExNDExNjUzMH0.r7zZzLfmKPJrhI6GOW94gNW923CnzLBh3fVVwnI9-64";
+const FB = "https://www.facebook.com/profile.php?id=61596427093850";
+const WA = "https://chat.whatsapp.com/Doka3XkLGiOBfuq5z0FFLM";
+const TT = "https://www.tiktok.com/@somayaelready";
+let products = [];
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function imgs(p){
+  let a = [];
+  if (Array.isArray(p.images)) a = p.images;
+  else if (typeof p.images === "string" && p.images.trim()) {
+    try { const j = JSON.parse(p.images); a = Array.isArray(j) ? j : [p.images]; }
+    catch { a = p.images.split(",").map(x=>x.trim()).filter(Boolean); }
+  }
+  if (p.image_url) a.unshift(p.image_url);
+  return [...new Set(a.filter(Boolean))];
+}
+const list = v => Array.isArray(v) ? v : String(v||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+const soldOut = p => p.sold_out === true || p.available === false;
+function priceHtml(p){
+  if (p.price == null || p.price === "") return '<span class="price">السعر عند الطلب</span>';
+  const old = Number(p.old_price) > Number(p.price) ? `<span class="old">${esc(p.old_price)} ج.م</span>` : "";
+  return `<span class="price">${esc(p.price)} ج.م</span>${old}`;
+}
+async function load(){
+  const state = document.getElementById("state");
+  try{
+    const r = await fetch(SUPABASE_URL + "/rest/v1/products?select=*&order=created_at.desc", {
+      headers:{apikey:SUPABASE_ANON_KEY, Authorization:"Bearer " + SUPABASE_ANON_KEY}
+    });
+    if(!r.ok) throw new Error(r.status);
+    products = await r.json();
+    const cats = [...new Set(products.map(p=>p.category).filter(Boolean))];
+    document.getElementById("cat").innerHTML = '<option value="">كل التصنيفات</option>' +
+      cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    render();
+  }catch(e){
+    state.innerHTML = "مش قادرين نحمّل المنتجات دلوقتي، جرّبي تاني بعد شوية أو اطلبي من صفحة فيسبوك 🎀";
+  }
+}
+function render(){
+  const q = document.getElementById("q").value.trim();
+  const cat = document.getElementById("cat").value;
+  const sort = document.getElementById("sort").value;
+  let a = products.filter(p =>
+    (!cat || p.category === cat) &&
+    (!q || [p.name,p.description,p.category].join(" ").includes(q)));
+  if(sort==="low") a.sort((x,y)=>(x.price??1e18)-(y.price??1e18));
+  if(sort==="high") a.sort((x,y)=>(y.price??-1)-(x.price??-1));
+  const state = document.getElementById("state"), grid = document.getElementById("grid");
+  if(!a.length){ grid.innerHTML=""; state.textContent = products.length ? "مفيش منتجات مطابقة لبحثك." : "لسه مفيش منتجات معروضة، تابعينا على فيسبوك وتيك توك لكل جديد 🎀"; return; }
+  state.textContent = "";
+  grid.innerHTML = a.map(p=>{
+    const im = imgs(p)[0];
+    return `<article class="card" data-id="${esc(p.id)}">
+      ${im ? `<img loading="lazy" src="${esc(im)}" alt="${esc(p.name)}">` : '<div class="ph">🎀</div>'}
+      <div class="b">
+        <div class="cat">${esc(p.category||"")}</div>
+        <h3>${esc(p.name||"منتج")}</h3>
+        ${priceHtml(p)} ${soldOut(p) ? '<span class="badge">خلص</span>' : ""}
+      </div></article>`;
+  }).join("");
+  grid.querySelectorAll(".card").forEach(c=>c.onclick=()=>show(products.find(p=>String(p.id)===c.dataset.id)));
+}
+function show(p){
+  if(!p) return;
+  const im = imgs(p);
+  document.getElementById("detail").innerHTML = `
+    ${im.length ? `<img class="main" id="mainImg" src="${esc(im[0])}" alt="${esc(p.name)}">
+      <div class="thumbs">${im.map(u=>`<img src="${esc(u)}" onclick="document.getElementById('mainImg').src=this.src">`).join("")}</div>`
+      : '<div class="ph" style="border-radius:18px">🎀</div>'}
+    <div class="cat" style="margin-top:16px">${esc(p.category||"")}</div>
+    <h2>${esc(p.name||"منتج")}</h2>
+    <p>${priceHtml(p)} ${soldOut(p) ? '<span class="badge">خلص</span>' : ""}</p>
+    <p style="line-height:2">${esc(p.description||"")}</p>
+    ${list(p.sizes).length ? `<p><b>المقاسات:</b></p><div class="chips">${list(p.sizes).map(s=>`<span>${esc(s)}</span>`).join("")}</div>` : ""}
+    ${list(p.colors).length ? `<p><b>الألوان:</b></p><div class="chips">${list(p.colors).map(s=>`<span>${esc(s)}</span>`).join("")}</div>` : ""}
+    <p style="margin-top:20px">
+      <a class="btn" target="_blank" rel="noopener" href="${FB}">اطلبي من فيسبوك</a>
+      <a class="btn alt" target="_blank" rel="noopener" href="${WA}">جروب واتساب</a>
+      <a class="btn alt" target="_blank" rel="noopener" href="${TT}">تيك توك</a>
+    </p>`;
+  document.getElementById("modal").classList.add("open");
+}
+["q","cat","sort"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+document.querySelector("[data-close]").onclick=()=>document.getElementById("modal").classList.remove("open");
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")e.target.classList.remove("open")};
+
+/* Admin: password gate (first time sets it on this device), then insert into Supabase.
+   Real protection depends on Supabase RLS policies. */
+async function hash(s){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+const adminModal = document.getElementById("adminModal"), adminBody = document.getElementById("adminBody");
+document.querySelector("[data-close-admin]").onclick=()=>adminModal.classList.remove("open");
+document.getElementById("adminBtn").onclick=()=>{
+  adminModal.classList.add("open");
+  const saved = localStorage.getItem("sbrandw_admin_hash");
+  adminBody.innerHTML = `<form id="passForm">
+    <p class="msg">${saved ? "دخّلي كلمة سر لوحة التحكم." : "أول مرة: اختاري كلمة سر للوحة التحكم على الجهاز ده."}</p>
+    <input type="password" id="pass" required autocomplete="current-password" placeholder="كلمة السر">
+    <button class="btn" type="submit">${saved ? "دخول" : "تعيين كلمة السر"}</button>
+    <p class="msg" id="passMsg"></p></form>`;
+  document.getElementById("passForm").onsubmit = async e=>{
+    e.preventDefault();
+    const h = await hash(document.getElementById("pass").value);
+    if(!saved){ localStorage.setItem("sbrandw_admin_hash",h); adminForm(); }
+    else if(h===saved) adminForm();
+    else document.getElementById("passMsg").textContent = "كلمة السر غلط.";
+  };
+};
+function adminForm(){
+  let selected = [];
+  const existingOptions = products.length
+    ? products.map(p=>`<option value="${esc(p.id)}">${esc(p.name||"منتج")}</option>`).join("")
+    : '<option value="">لسه مفيش منتجات موجودة</option>';
+  adminBody.innerHTML = `<form id="addForm">
+    <label>طريقة تنزيل الكولكشن
+      <select id="collectionMode">
+        <option value="each">كل صورة تبقى منتج لوحدها</option>
+        <option value="gallery">كل الصور معرض لمنتج واحد جديد</option>
+        <option value="existing">إضافة الصور لمعرض منتج موجود</option>
+      </select>
+    </label>
+    <label id="existingWrap" class="hidden">اختاري المنتج الموجود
+      <select id="existingProduct">${existingOptions}</select>
+    </label>
+    <div id="newProductFields" style="display:grid;gap:12px">
+      <label>اسم المنتج *<input name="name" id="productName" required></label>
+      <label>السعر (جنيه)<input name="price" type="number" min="0" step="any"></label>
+      <label>السعر قبل الخصم<input name="old_price" type="number" min="0" step="any"></label>
+      <label>التصنيف<input name="category"></label>
+      <label>الوصف<textarea name="description" rows="3"></textarea></label>
+      <label>المقاسات (افصلي بفاصلة)<input name="sizes"></label>
+      <label>الألوان (افصلي بفاصلة)<input name="colors"></label>
+      <label><input type="checkbox" name="available" checked style="width:auto"> متاح للطلب</label>
+    </div>
+    <div>
+      <label>كولكشن الصور</label>
+      <div class="drop" id="dropZone" tabindex="0" role="button" aria-label="اختيار صور متعددة">
+        📸 دوسي هنا واختاري صور كتير مرة واحدة
+        <small>أو اسحبي الصور وسيبيها هنا — المعاينة هتظهر قبل الحفظ، وتقدري تحذفي أي صورة</small>
+      </div>
+      <input id="collectionFiles" type="file" accept="image/*" multiple class="hidden">
+      <div class="row" style="margin-top:10px">
+        <b id="collectionCount">لسه مفيش صور مختارة</b>
+        <button class="btn ghost" id="clearCollection" type="button">مسح الكل</button>
+      </div>
+      <div class="previewGrid" id="collectionPreview" style="margin-top:10px"></div>
+    </div>
+    <label>أو روابط صور جاهزة (رابط في كل سطر)
+      <textarea name="image_urls" rows="3" placeholder="https://..."></textarea>
+    </label>
+    <button class="btn" id="saveCollection" type="submit">حفظ الكولكشن</button>
+    <p class="msg" id="addMsg"></p>
+    <p class="msg" style="font-weight:700;color:#7a4a63">الصور بتترفع على Supabase في bucket اسمه photos، وروابطها بتتسجل في جدول products. لو Supabase رفض الرفع أو الحفظ، هتظهر رسالة بالسبب ومش هيتسجل منتج بصور ناقصة.</p>
+  </form>`;
+
+  const form = document.getElementById("addForm");
+  const mode = document.getElementById("collectionMode");
+  const existingWrap = document.getElementById("existingWrap");
+  const newFields = document.getElementById("newProductFields");
+  const productName = document.getElementById("productName");
+  const fileInput = document.getElementById("collectionFiles");
+  const dropZone = document.getElementById("dropZone");
+  const preview = document.getElementById("collectionPreview");
+  const count = document.getElementById("collectionCount");
+  const msg = document.getElementById("addMsg");
+  const saveBtn = document.getElementById("saveCollection");
+
+  function updateMode(){
+    const existing = mode.value === "existing";
+    existingWrap.classList.toggle("hidden", !existing);
+    newFields.classList.toggle("hidden", existing);
+    productName.required = !existing;
+    saveBtn.textContent = existing ? "إضافة الصور للمنتج" :
+      (mode.value === "each" ? "حفظ كل صورة كمنتج" : "حفظ المنتج ومعرضه");
+  }
+  mode.onchange = updateMode; updateMode();
+
+  function renderPreview(){
+    const mb = selected.reduce((a,x)=>a+x.file.size,0)/1024/1024;
+    count.textContent = selected.length
+      ? `مختارة ${selected.length} صورة (${mb.toFixed(1)} MB) — راجعيها قبل الحفظ`
+      : "لسه مفيش صور مختارة";
+    preview.innerHTML = selected.map((x,i)=>`<div class="preview">
+      <img src="${x.url}" alt="معاينة ${esc(x.file.name)}">
+      <button type="button" data-remove="${i}" title="حذف الصورة" aria-label="حذف الصورة">×</button>
+      <span title="${esc(x.file.name)}">${esc(x.file.name)}</span>
+    </div>`).join("");
+    preview.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{
+      const [gone] = selected.splice(Number(b.dataset.remove),1);
+      if(gone) URL.revokeObjectURL(gone.url);
+      renderPreview();
+    });
+  }
+  function addFiles(fileList){
+    const warnings = [];
+    for(const file of [...fileList]){
+      if(!file.type.startsWith("image/")){ warnings.push(file.name + " مش صورة"); continue; }
+      if(file.size > 15*1024*1024){ warnings.push(file.name + " أكبر من 15MB"); continue; }
+      if(selected.length >= 50){ warnings.push("الحد الأقصى 50 صورة في المرة"); break; }
+      if(selected.some(x=>x.file.name===file.name && x.file.size===file.size && x.file.lastModified===file.lastModified)) continue;
+      selected.push({file, url:URL.createObjectURL(file)});
+    }
+    renderPreview();
+    msg.textContent = warnings.length ? "اتخطينا: " + warnings.join("، ") : "";
+  }
+  dropZone.onclick = ()=>fileInput.click();
+  dropZone.onkeydown = e=>{ if(e.key==="Enter" || e.key===" "){ e.preventDefault(); fileInput.click(); } };
+  fileInput.onchange = ()=>{ addFiles(fileInput.files); fileInput.value=""; };
+  ["dragenter","dragover"].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();dropZone.classList.add("drag");}));
+  ["dragleave","drop"].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();dropZone.classList.remove("drag");}));
+  dropZone.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+  document.getElementById("clearCollection").onclick=()=>{
+    selected.forEach(x=>URL.revokeObjectURL(x.url)); selected=[]; renderPreview(); msg.textContent="";
+  };
+
+  async function uploadOne(item,index,total){
+    const ext = (item.file.name.split(".").pop() || item.file.type.split("/").pop() || "jpg")
+      .toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+    const path = `collection/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+    msg.textContent = `جاري رفع صورة ${index+1} من ${total}...`;
+    const r = await fetch(SUPABASE_URL + "/storage/v1/object/photos/" + path.split("/").map(encodeURIComponent).join("/"), {
+      method:"POST",
+      headers:{apikey:SUPABASE_ANON_KEY, Authorization:"Bearer "+SUPABASE_ANON_KEY,
+               "Content-Type":item.file.type || "application/octet-stream", "x-upsert":"false"},
+      body:item.file
+    });
+    if(!r.ok) throw new Error("رفع الصورة اترفض من Supabase Storage (" + r.status + "): " + (await r.text()).slice(0,220));
+    return SUPABASE_URL + "/storage/v1/object/public/photos/" + path.split("/").map(encodeURIComponent).join("/");
+  }
+  async function collectUrls(formData){
+    const urls = [];
+    for(let i=0;i<selected.length;i++) urls.push(await uploadOne(selected[i],i,selected.length));
+    const linked = String(formData.get("image_urls")||"").split(/\s+/).map(x=>x.trim()).filter(Boolean);
+    for(const u of linked){
+      if(!/^https?:\/\//i.test(u)) throw new Error("في رابط صورة مش صحيح: " + u);
+      urls.push(u);
+    }
+    return [...new Set(urls)];
+  }
+  async function supabaseWrite(path, method, body){
+    const r = await fetch(SUPABASE_URL + path, {
+      method,
+      headers:{apikey:SUPABASE_ANON_KEY, Authorization:"Bearer "+SUPABASE_ANON_KEY,
+               "Content-Type":"application/json", Prefer:"return=representation"},
+      body:JSON.stringify(body)
+    });
+    const text = await r.text();
+    if(!r.ok) throw new Error("الحفظ اترفض من Supabase (" + r.status + "): " + text.slice(0,220));
+    let data = []; try{ data = JSON.parse(text); }catch{}
+    if(Array.isArray(data) && !data.length) throw new Error("Supabase مقبلش الحفظ فعليًا (غالبًا صلاحيات RLS للكتابة).");
+    return data;
+  }
+
+  form.onsubmit = async e=>{
+    e.preventDefault();
+    const f = new FormData(form);
+    saveBtn.disabled = true;
+    try{
+      const urls = await collectUrls(f);
+      if(mode.value === "existing"){
+        const id = document.getElementById("existingProduct").value;
+        const product = products.find(p=>String(p.id)===String(id));
+        if(!product) throw new Error("اختاري منتج موجود الأول.");
+        if(!urls.length) throw new Error("اختاري صورة واحدة على الأقل أو حطي رابط صورة.");
+        const merged = [...new Set([...imgs(product), ...urls])];
+        msg.textContent = "جاري إضافة الصور لمعرض المنتج...";
+        await supabaseWrite("/rest/v1/products?id=eq." + encodeURIComponent(id), "PATCH",
+          {images:merged, image_url:product.image_url || merged[0] || null});
+        msg.textContent = `اتضافت ${urls.length} صورة لمعرض «${product.name||"المنتج"}» بنجاح ✅`;
+      }else{
+        const num = v => v === "" || v == null ? null : Number(v);
+        const base = {
+          name:String(f.get("name")||"").trim(), price:num(f.get("price")), old_price:num(f.get("old_price")),
+          category:f.get("category")||null, description:f.get("description")||null,
+          sizes:f.get("sizes")||null, colors:f.get("colors")||null,
+          available:!!f.get("available"), sold_out:!f.get("available")
+        };
+        if(!base.name) throw new Error("اكتبي اسم المنتج.");
+        let rows;
+        if(mode.value === "each" && urls.length){
+          rows = urls.map((u,i)=>({...base,
+            name: urls.length > 1 ? `${base.name} - ${i+1}` : base.name,
+            image_url:u, images:[u]}));
+        }else{
+          rows = [{...base, image_url:urls[0]||null, images:urls}];
+        }
+        msg.textContent = "جاري حفظ المنتجات...";
+        await supabaseWrite("/rest/v1/products", "POST", rows);
+        msg.textContent = rows.length > 1
+          ? `اتحفظ الكولكشن: ${rows.length} منتج بنجاح ✅`
+          : `اتحفظ المنتج${urls.length ? " ومعرضه ("+urls.length+" صورة)" : ""} بنجاح ✅`;
+      }
+      selected.forEach(x=>URL.revokeObjectURL(x.url)); selected=[]; renderPreview();
+      form.reset(); updateMode(); load();
+    }catch(err){
+      msg.textContent = err.message + " الصور اللي اخترتيها لسه موجودة في المعاينة، تقدري تحاولي تاني.";
+    }finally{
+      saveBtn.disabled = false;
+    }
+  };
+  renderPreview();
+}
+load();
+</script>
+</body>
+</html>
