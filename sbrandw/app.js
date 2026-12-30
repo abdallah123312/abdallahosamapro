@@ -80,7 +80,7 @@
       facebookUrl: "https://www.facebook.com/share/1FiaEd72SZ/",
       tiktokUrl: "https://www.tiktok.com/@somayaelready",
       whatsappGroupUrl: "https://chat.whatsapp.com/Doka3XkLGiOBfuq5z0FFLM?s=cl&p=a&iam=2",
-      whatsappPhone: "",
+      whatsappPhone: "201152664206",
       shippingCairo: 55,
       shippingOther: 80,
       freeShippingThreshold: 2000,
@@ -247,7 +247,7 @@
     if (phone) {
       return `https://wa.me/${phone}?text=${encoded}`;
     }
-    return safeUrl(state.settings.whatsappGroupUrl, "https://chat.whatsapp.com/Doka3XkLGiOBfuq5z0FFLM?s=cl&p=a&iam=2");
+    return `https://wa.me/201152664206?text=${encoded}`;
   }
 
   function statusMeta(status) {
