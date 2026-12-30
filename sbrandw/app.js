@@ -362,9 +362,9 @@
       category: row.category || "أخرى",
       price: Number(row.price) || 0,
       oldPrice: row.old_price ? Number(row.old_price) : null,
-      badge: "",
-      status: row.sold_out ? "out" : "available",
-      featured: false,
+      badge: row.badge || "",
+      status: row.sold_out ? "out" : row.low_stock ? "low" : "available",
+      featured: Boolean(row.featured),
       sizes: splitList(row.sizes).length ? splitList(row.sizes) : ["Free Size"],
       colors: colors.length ? colors.map((name) => ({ name, hex: "#5C1D24" })) : [{ name: "الافتراضي", hex: "#5C1D24" }],
       image: rowImages(row)[0] || ASSETS.prod_burgundy,
@@ -386,6 +386,9 @@
       images: p.images && p.images.length ? [...new Set(p.images.filter(Boolean))] : p.image ? [p.image] : [],
       available: true,
       sold_out: p.status === "out",
+      low_stock: p.status === "low",
+      badge: p.badge || "",
+      featured: Boolean(p.featured),
     };
   }
   const SETTINGS_ROW_NAME = "__site_settings__";
@@ -475,9 +478,6 @@
       if (!rows || !rows.length) throw new Error("المنتج ما اتحفظش");
     }
     const saved = rowToProduct(rows[0]);
-    saved.badge = payload.badge || "";
-    saved.featured = Boolean(payload.featured);
-    if (payload.status === "low") saved.status = "low";
     saved.colors = payload.colors;
     return saved;
   }
@@ -489,6 +489,7 @@
         price: Number(p.price) || 0,
         old_price: p.oldPrice ? Number(p.oldPrice) : null,
         sold_out: p.status === "out",
+        low_stock: p.status === "low",
         available: true,
       }),
     });
@@ -2358,7 +2359,20 @@
           <p style="white-space:pre-line">${escapeHtml(o.items)}</p>
           <strong>${formatPrice(o.total)}</strong> • ${formatDate(o.createdAt)}<br>
           <button class="mini-btn" data-done="${o.rowId}">${o.status === "done" ? "رجّعه جديد" : "تم"}</button>
+          <button class="mini-btn danger" data-remove="${o.rowId}">حذف</button>
         </div></div>`).join("") : "<p>مفيش طلبات لسه</p>"}`;
+    container.querySelectorAll("[data-remove]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("متأكدة إنك عايزة تحذفي الطلب نهائياً؟")) return;
+        try {
+          const rows = await sbFetch("/rest/v1/orders?id=eq." + btn.dataset.remove, { method: "DELETE", headers: { Prefer: "return=representation" } });
+          if (!rows || !rows.length) throw new Error();
+          await loadOrders();
+          renderAdminView();
+          showToast("تم حذف الطلب");
+        } catch (_) { showToast("الحذف ما تمش", "error"); }
+      });
+    });
     container.querySelectorAll("[data-done]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const o = adminOrders.find((x) => String(x.rowId) === btn.dataset.done);
