@@ -1695,10 +1695,6 @@
         </div>
       </div>
 
-      <div class="info-note" style="margin-bottom:1.5rem;">
-        ${ICONS.shield} <strong>ملحوظة مهمة:</strong> كل التعديلات والصور اللي بتضيفيها بتتحفظ حالياً على جهازك/متصفحك فوراً. تقدرِي تحفظي نسخة احتياطية JSON من قسم الإعدادات، ولو حابة تربطي المتجر بقاعدة بيانات سحابية علشان الزبائن يشوفوا التحديثات لايف من أي موبايل في نفس اللحظة، سهل جداً يتوصل في المرحلة اللي بعد دي!
-      </div>
-
       <div class="admin-overview-grid">
         <div class="panel-card">
           <div class="panel-head">
@@ -2553,7 +2549,7 @@
         <div class="panel-head"><h2>النسخ الاحتياطي واستعادة البيانات</h2></div>
         <div class="panel-body">
           <p style="margin:0 0 1rem;font-size:0.88rem;color:var(--ink-soft);">
-            احتفظي بنسخة من كل منتجاتك وأسعارك وصورك وطلباتك في ملف JSON على جهازك أو انقليها لأي متصفح تاني بسهولة.
+            المنتجات محفوظة على Supabase وبتظهر لكل الزوار. النسخة الاحتياطية دي للإعدادات والطلبات المحلية على الجهاز ده.
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
             <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">تحميل نسخة احتياطية JSON</button>
