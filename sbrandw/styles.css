@@ -2402,3 +2402,149 @@ textarea.form-control {
     inset-inline-start: 1rem;
   }
 }
+
+/* ===== Product photo collection (gallery) ===== */
+.photo-count {
+  position: absolute;
+  bottom: 0.75rem;
+  inset-inline-end: 0.75rem;
+  z-index: 2;
+  background: rgba(42, 26, 29, 0.72);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+}
+.detail-gallery { display: flex; flex-direction: column; background: var(--bg-soft); }
+.gallery-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(251, 247, 244, 0.94);
+  color: var(--primary);
+  font-size: 1.5rem;
+  line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  transition: all var(--transition);
+}
+.gallery-arrow:hover { background: var(--primary); color: #fff; }
+.gallery-prev { inset-inline-start: 0.75rem; }
+.gallery-next { inset-inline-end: 0.75rem; }
+.gallery-counter {
+  position: absolute;
+  bottom: 0.75rem;
+  inset-inline-end: 0.75rem;
+  z-index: 3;
+  background: rgba(42, 26, 29, 0.72);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--radius-pill);
+}
+.gallery-thumbs {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem 0.25rem;
+  overflow-x: auto;
+}
+.gallery-thumb {
+  flex: 0 0 auto;
+  width: 58px; height: 74px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--surface);
+  opacity: 0.72;
+  transition: all var(--transition);
+}
+.gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallery-thumb:hover { opacity: 1; }
+.gallery-thumb.active { border-color: var(--primary); opacity: 1; }
+.gallery-dots { display: flex; gap: 0.35rem; justify-content: center; padding: 0.45rem 0 0.7rem; }
+.gallery-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); transition: all var(--transition); }
+.gallery-dot.active { background: var(--primary); transform: scale(1.25); }
+
+/* Admin multi-photo upload */
+.admin-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.65rem;
+}
+.admin-gallery-item {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+.admin-gallery-item > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.admin-gallery-main {
+  position: absolute;
+  top: 0.35rem;
+  inset-inline-start: 0.35rem;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-pill);
+}
+.admin-gallery-del {
+  position: absolute;
+  top: 0.35rem;
+  inset-inline-end: 0.35rem;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(42, 26, 29, 0.78);
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.admin-gallery-del:hover { background: var(--danger); }
+.admin-gallery-move {
+  position: absolute;
+  bottom: 0.35rem;
+  inset-inline: 0.35rem;
+  display: flex;
+  justify-content: space-between;
+}
+.admin-gallery-move button {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(251, 247, 244, 0.94);
+  color: var(--primary);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.admin-gallery-move button:disabled { opacity: 0.35; cursor: default; }
+.admin-gallery-add {
+  aspect-ratio: 3 / 4;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--bg);
+}

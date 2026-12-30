@@ -162,6 +162,7 @@
   let editingProductId = null;
   let modalProductDraft = {
     image: "",
+    images: [],
     sizes: ["S", "M", "L", "XL"],
     colors: [{ name: "عنابي", hex: "#5C1D24" }],
   };
@@ -170,6 +171,7 @@
     size: "",
     color: "",
     qty: 1,
+    imageIndex: 0,
   };
 
   // ==================== Utility Helpers ====================
@@ -311,8 +313,9 @@
       try { const j = JSON.parse(row.images); a = Array.isArray(j) ? j : [row.images]; }
       catch (_) { a = row.images.split(",").map((x) => x.trim()).filter(Boolean); }
     }
-    if (row.image_url) a.unshift(row.image_url);
-    return [...new Set(a.filter(Boolean))];
+    a = [...new Set(a.filter(Boolean))];
+    if (row.image_url && !a.includes(row.image_url)) a.unshift(row.image_url);
+    return a;
   }
   function rowToProduct(row) {
     const colors = splitList(row.colors);
@@ -342,8 +345,8 @@
       description: p.description || "",
       sizes: (p.sizes || []).join(", "),
       colors: (p.colors || []).map((c) => c.name).join(", "),
-      image_url: p.image || null,
-      images: p.images && p.images.length ? p.images : p.image ? [p.image] : [],
+      image_url: (p.images && p.images[0]) || p.image || null,
+      images: p.images && p.images.length ? [...new Set(p.images.filter(Boolean))] : p.image ? [p.image] : [],
       available: true,
       sold_out: p.status === "out",
     };
@@ -375,10 +378,14 @@
     throw lastErr || new Error("رفع الصورة فشل");
   }
   async function saveProductToSupabase(payload, existing) {
-    if (payload.image && payload.image.startsWith("data:")) {
-      payload.image = await uploadImageToSupabase(payload.image);
-      payload.images = [payload.image];
+    let imgs = Array.isArray(payload.images) ? payload.images.filter(Boolean) : [];
+    if (!imgs.length && payload.image) imgs = [payload.image];
+    const uploaded = [];
+    for (const im of imgs) {
+      uploaded.push(im.startsWith("data:") ? await uploadImageToSupabase(im) : im);
     }
+    payload.images = [...new Set(uploaded)];
+    payload.image = payload.images[0] || payload.image || "";
     const row = productToRow(payload);
     let rows;
     if (existing) {
@@ -889,6 +896,7 @@
             <div class="product-media ${isOut ? "out-of-stock" : ""}" data-open-detail="${escapeHtml(p.id)}">
               <img src="${escapeHtml(safeUrl(p.image, ASSETS.prod_burgundy))}" alt="${escapeHtml(p.name)}" loading="lazy" />
               <div class="product-badges">${badges.join("")}</div>
+              ${p.images && p.images.length > 1 ? `<span class="photo-count">${p.images.length} صور</span>` : ""}
               <button class="fav-btn ${isFav ? "active" : ""}" data-fav="${escapeHtml(p.id)}" aria-label="أضيفي للمفضلة">
                 ${isFav ? ICONS.heartFill : ICONS.heart}
               </button>
@@ -1077,6 +1085,7 @@
       size: (p.sizes && p.sizes[0]) || "Free Size",
       color: (p.colors && p.colors[0] && p.colors[0].name) || "اللون الافتراضي",
       qty: 1,
+      imageIndex: 0,
     };
     renderDetailModal(p);
   }
@@ -1086,6 +1095,10 @@
     const isOut = p.status === "out";
     const discount = calcDiscount(p.price, p.oldPrice);
     const st = statusMeta(p.status);
+    const gallery = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
+    if (activeDetail.imageIndex >= gallery.length) activeDetail.imageIndex = 0;
+    if (activeDetail.imageIndex < 0) activeDetail.imageIndex = gallery.length - 1;
+    const galleryIdx = activeDetail.imageIndex;
     const waMsg = `أهلاً ${state.settings.brandNameArPrefix}${state.settings.brandNameLatin}${state.settings.brandNameArSuffix}، عايزة أطلب القطعة دي:\n• ${p.name}\n• المقاس: ${activeDetail.size}\n• اللون: ${activeDetail.color}\n• الكمية: ${activeDetail.qty}\n• السعر: ${formatPrice(p.price)}`;
 
     host.innerHTML = `
@@ -1093,8 +1106,32 @@
         <div class="modal-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(p.name)}">
           <button class="modal-close" id="closeModalBtn" aria-label="إغلاق">${ICONS.close}</button>
           <div class="detail-grid">
-            <div class="detail-media">
-              <img src="${escapeHtml(safeUrl(p.image, ASSETS.prod_burgundy))}" alt="${escapeHtml(p.name)}" />
+            <div class="detail-gallery">
+              <div class="detail-media">
+                <img id="detailGalleryImg" src="${escapeHtml(safeUrl(gallery[galleryIdx], ASSETS.prod_burgundy))}" alt="${escapeHtml(p.name)} — صورة ${galleryIdx + 1}" />
+                ${
+                  gallery.length > 1
+                    ? `<button type="button" class="gallery-arrow gallery-prev" data-gallery-step="-1" aria-label="الصورة السابقة">›</button>
+                       <button type="button" class="gallery-arrow gallery-next" data-gallery-step="1" aria-label="الصورة التالية">‹</button>
+                       <span class="gallery-counter" dir="ltr">${galleryIdx + 1} / ${gallery.length}</span>`
+                    : ""
+                }
+              </div>
+              ${
+                gallery.length > 1
+                  ? `<div class="gallery-thumbs">
+                      ${gallery
+                        .map(
+                          (im, i) =>
+                            `<button type="button" class="gallery-thumb ${i === galleryIdx ? "active" : ""}" data-gallery-idx="${i}" aria-label="عرض الصورة ${i + 1}"><img src="${escapeHtml(safeUrl(im, ASSETS.prod_burgundy))}" alt="" loading="lazy" /></button>`
+                        )
+                        .join("")}
+                    </div>
+                    <div class="gallery-dots">
+                      ${gallery.map((_, i) => `<span class="gallery-dot ${i === galleryIdx ? "active" : ""}"></span>`).join("")}
+                    </div>`
+                  : ""
+              }
             </div>
             <div class="detail-info">
               <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
@@ -1173,6 +1210,18 @@
     document.getElementById("closeModalBtn").addEventListener("click", close);
     document.getElementById("detailBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "detailBackdrop") close();
+    });
+    host.querySelectorAll("[data-gallery-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeDetail.imageIndex = (galleryIdx + Number(btn.dataset.galleryStep) + gallery.length) % gallery.length;
+        renderDetailModal(p);
+      });
+    });
+    host.querySelectorAll("[data-gallery-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeDetail.imageIndex = Number(btn.dataset.galleryIdx);
+        renderDetailModal(p);
+      });
     });
 
     host.querySelectorAll("[data-sz]").forEach((btn) => {
@@ -1768,7 +1817,7 @@
                             <img src="${escapeHtml(safeUrl(p.image, ASSETS.prod_burgundy))}" alt="${escapeHtml(p.name)}" />
                             <div>
                               <strong style="display:block;color:var(--ink);">${escapeHtml(p.name)}</strong>
-                              <span style="font-size:0.74rem;color:var(--ink-muted);">${escapeHtml((p.sizes || []).join(" · "))}</span>
+                              <span style="font-size:0.74rem;color:var(--ink-muted);">${escapeHtml((p.sizes || []).join(" · "))}${p.images && p.images.length > 1 ? ` · ${p.images.length} صور` : ""}</span>
                             </div>
                           </div>
                         </td>
@@ -1879,6 +1928,7 @@
           name: `${src.name} (نسخة)`,
           colors: (src.colors || []).map((c) => ({ ...c })),
           sizes: [...(src.sizes || [])],
+          images: [...(src.images && src.images.length ? src.images : src.image ? [src.image] : [])],
           createdAt: Date.now(),
         };
         try {
@@ -1921,6 +1971,7 @@
 
     modalProductDraft = {
       image: existing ? existing.image : "",
+      images: existing ? [...(existing.images && existing.images.length ? existing.images : existing.image ? [existing.image] : [])] : [],
       sizes: existing ? [...(existing.sizes || [])] : ["S", "M", "L", "XL"],
       colors: existing ? (existing.colors || []).map((c) => ({ ...c })) : [{ name: "عنابي", hex: "#5C1D24" }],
     };
@@ -1935,16 +1986,16 @@
           </div>
           <form class="modal-body" id="productForm">
             <div class="form-group full" style="margin-bottom:1.1rem;">
-              <label>صورة القطعة *</label>
+              <label>صور القطعة — كولكشن صور لنفس المنتج *</label>
               <div class="upload-zone" id="uploadZone">
-                <input type="file" id="prodImageInput" accept="image/*" />
+                <input type="file" id="prodImageInput" accept="image/*" multiple />
                 <div id="uploadZoneInner"></div>
               </div>
               <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
-                <input type="url" id="prodImageUrlInput" class="form-control" placeholder="أو الصقي رابط صورة مباشر (اختياري)..." value="${
-                  modalProductDraft.image && modalProductDraft.image.startsWith("http") ? escapeHtml(modalProductDraft.image) : ""
-                }" />
+                <input type="url" id="prodImageUrlInput" class="form-control" placeholder="أو الصقي رابط صورة مباشر واضغطي إضافة (اختياري)..." value="" />
+                <button type="button" class="btn btn-soft btn-sm" id="addImageUrlBtn" style="white-space:nowrap;">إضافة رابط</button>
               </div>
+              <p style="margin:0.45rem 0 0;font-size:0.78rem;color:var(--ink-muted);">تقدري تختاري كذا صورة مرة واحدة. أول صورة هي الرئيسية اللي بتظهر في كارت المنتج، ورتّبي الصور بالأسهم أو احذفي أي صورة بـ ×.</p>
             </div>
 
             <div class="form-grid">
@@ -2041,21 +2092,48 @@
 
     function renderUploadPreview() {
       const inner = document.getElementById("uploadZoneInner");
-      if (modalProductDraft.image) {
+      const imgs = modalProductDraft.images || [];
+      modalProductDraft.image = imgs[0] || "";
+      if (imgs.length) {
         inner.innerHTML = `
-          <div class="upload-preview-wrap">
-            <img src="${escapeHtml(safeUrl(modalProductDraft.image))}" class="upload-preview-img" alt="معاينة الصورة" />
-            <div style="text-align:right;">
-              <p style="margin:0 0 0.35rem;font-weight:700;color:var(--primary);font-size:0.88rem;">تم اختيار الصورة بنجاح</p>
-              <span class="mini-btn">اضغطي لتغيير الصورة</span>
+          <div class="admin-gallery-grid">
+            ${imgs
+              .map(
+                (im, i) => `
+              <div class="admin-gallery-item">
+                <img src="${escapeHtml(safeUrl(im))}" alt="صورة ${i + 1}" />
+                ${i === 0 ? `<span class="admin-gallery-main">الرئيسية</span>` : ""}
+                <button type="button" class="admin-gallery-del" data-img-action="del" data-img-idx="${i}" aria-label="حذف الصورة ${i + 1}">×</button>
+                <div class="admin-gallery-move">
+                  <button type="button" data-img-action="right" data-img-idx="${i}" ${i === 0 ? "disabled" : ""} aria-label="تقديم الصورة">›</button>
+                  <button type="button" data-img-action="left" data-img-idx="${i}" ${i === imgs.length - 1 ? "disabled" : ""} aria-label="تأخير الصورة">‹</button>
+                </div>
+              </div>`
+              )
+              .join("")}
+            <div class="admin-gallery-add">
+              <div style="color:var(--rose-deep);width:28px;height:28px;margin:0 auto 0.35rem;">${ICONS.upload}</div>
+              <span>إضافة صور تانية</span>
             </div>
           </div>
+          <p style="margin:0.6rem 0 0;font-weight:700;color:var(--primary);font-size:0.85rem;">${imgs.length} ${imgs.length === 1 ? "صورة" : "صور"} للمنتج — اضغطي لإضافة المزيد</p>
         `;
+        inner.querySelectorAll("[data-img-action]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = Number(btn.dataset.imgIdx);
+            const arr = modalProductDraft.images;
+            if (btn.dataset.imgAction === "del") arr.splice(idx, 1);
+            else if (btn.dataset.imgAction === "right" && idx > 0) [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+            else if (btn.dataset.imgAction === "left" && idx < arr.length - 1) [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+            renderUploadPreview();
+          });
+        });
       } else {
         inner.innerHTML = `
           <div style="color:var(--rose-deep);width:36px;height:36px;margin:0 auto 0.5rem;">${ICONS.upload}</div>
-          <p style="margin:0;font-weight:700;color:var(--primary);font-size:0.9rem;">اضغطي هنا لرفع صورة من جهازك أو اسحبيها</p>
-          <p style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--ink-muted);">يتم ضغط الصورة تلقائياً علشان المتجر يفضل سريع</p>
+          <p style="margin:0;font-weight:700;color:var(--primary);font-size:0.9rem;">اضغطي هنا لرفع صور من جهازك أو اسحبيها — تقدري تختاري كذا صورة مرة واحدة</p>
+          <p style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--ink-muted);">يتم ضغط الصور تلقائياً علشان المتجر يفضل سريع</p>
         `;
       }
     }
@@ -2103,7 +2181,28 @@
 
     const uploadZone = document.getElementById("uploadZone");
     const fileInput = document.getElementById("prodImageInput");
-    uploadZone.addEventListener("click", () => fileInput.click());
+    async function addImageFiles(fileList) {
+      const files = [...(fileList || [])].filter((f) => f && f.type && f.type.startsWith("image/"));
+      if (!files.length) {
+        showToast("اختاري صور بس", "error");
+        return;
+      }
+      let added = 0;
+      for (const file of files) {
+        try {
+          modalProductDraft.images.push(await compressImageFile(file));
+          added++;
+        } catch (err) {
+          showToast(err.message || "خطأ في رفع صورة", "error");
+        }
+      }
+      renderUploadPreview();
+      if (added) showToast(added === 1 ? "تم تجهيز الصورة" : `تم تجهيز ${added} صور`, "success");
+    }
+    uploadZone.addEventListener("click", (e) => {
+      if (e.target.closest("[data-img-action]")) return;
+      fileInput.click();
+    });
     uploadZone.addEventListener("dragover", (e) => {
       e.preventDefault();
       uploadZone.classList.add("dragover");
@@ -2112,36 +2211,25 @@
     uploadZone.addEventListener("drop", async (e) => {
       e.preventDefault();
       uploadZone.classList.remove("dragover");
-      const file = e.dataTransfer.files && e.dataTransfer.files[0];
-      if (file) {
-        try {
-          modalProductDraft.image = await compressImageFile(file);
-          renderUploadPreview();
-          showToast("تم تجهيز الصورة", "success");
-        } catch (err) {
-          showToast(err.message || "خطأ في رفع الصورة", "error");
-        }
-      }
+      await addImageFiles(e.dataTransfer.files);
     });
     fileInput.addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (file) {
-        try {
-          modalProductDraft.image = await compressImageFile(file);
-          renderUploadPreview();
-          showToast("تم تجهيز الصورة", "success");
-        } catch (err) {
-          showToast(err.message || "خطأ في رفع الصورة", "error");
-        }
-      }
+      await addImageFiles(e.target.files);
+      e.target.value = "";
     });
 
-    document.getElementById("prodImageUrlInput").addEventListener("change", (e) => {
-      const val = e.target.value.trim();
-      if (val) {
-        modalProductDraft.image = val;
-        renderUploadPreview();
+    document.getElementById("addImageUrlBtn").addEventListener("click", () => {
+      const input = document.getElementById("prodImageUrlInput");
+      const val = input.value.trim();
+      if (!val) return;
+      if (!/^https?:\/\//i.test(val)) {
+        showToast("الرابط لازم يبدأ بـ http", "error");
+        return;
       }
+      modalProductDraft.images.push(val);
+      input.value = "";
+      renderUploadPreview();
+      showToast("تمت إضافة الصورة", "success");
     });
 
     document.getElementById("addColorBtn").addEventListener("click", () => {
@@ -2156,7 +2244,8 @@
     document.getElementById("productForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const imageFinal = modalProductDraft.image || ASSETS.prod_burgundy;
+      const imagesFinal = modalProductDraft.images && modalProductDraft.images.length ? [...modalProductDraft.images] : [ASSETS.prod_burgundy];
+      const imageFinal = imagesFinal[0];
       const oldPriceRaw = Number(fd.get("oldPrice"));
 
       const payload = {
@@ -2173,6 +2262,7 @@
           ? modalProductDraft.colors.map((c) => ({ ...c }))
           : [{ name: "الافتراضي", hex: "#5C1D24" }],
         image: imageFinal,
+        images: imagesFinal,
         description: String(fd.get("description") || "").trim(),
         createdAt: existing ? existing.createdAt : Date.now(),
       };
