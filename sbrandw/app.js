@@ -296,10 +296,46 @@
   }
 
   // ==================== Supabase (products) ====================
+  const SESSION_KEY = "sbrandw_admin_session";
+  let session = null;
+  let adminOrders = [];
+  if (IS_ADMIN_PAGE) {
+    try { session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (_) {}
+  }
+  function setSession(data) {
+    session = data ? { access: data.access_token, refresh: data.refresh_token, exp: Date.now() + data.expires_in * 1000 } : null;
+    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    else localStorage.removeItem(SESSION_KEY);
+  }
+  function authRequest(grant, body) {
+    return fetch(SUPABASE_URL + "/auth/v1/token?grant_type=" + grant, {
+      method: "POST", headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+  }
+  let refreshing = null;
+  function ensureSession() {
+    if (!session || session.exp > Date.now() + 60000) return Promise.resolve();
+    refreshing = refreshing || authRequest("refresh_token", { refresh_token: session.refresh })
+      .then(async (r) => {
+        if (r.ok) setSession(await r.json());
+        else if (r.status < 500 && r.status !== 429) { setSession(null); adminAuthed = false; renderApp(); openAdminAccess(); }
+      })
+      .finally(() => { refreshing = null; });
+    return refreshing;
+  }
+  async function loadOrders() {
+    const rows = await sbFetch("/rest/v1/orders?select=*&order=created_at.desc");
+    adminOrders = (rows || []).map((o) => {
+      const [gov, ...rest] = String(o.address).split(" - ");
+      return { rowId: o.id, id: "#" + o.id, customerName: o.name, phone: o.phone, governorate: gov, address: rest.join(" - "),
+        items: o.items, total: o.total, status: o.done ? "done" : "new", createdAt: o.created_at };
+    });
+  }
   function sbHeaders(extra) {
-    return { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY, ...(extra || {}) };
+    return { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + (session ? session.access : SUPABASE_ANON_KEY), ...(extra || {}) };
   }
   async function sbFetch(path, opts) {
+    await ensureSession();
     const r = await fetch(SUPABASE_URL + path, { cache: "no-store", ...(opts || {}), headers: sbHeaders((opts || {}).headers) });
     if (!r.ok) throw new Error("Supabase " + r.status);
     const txt = await r.text();
@@ -395,7 +431,8 @@
   }
   async function uploadImageToSupabase(dataUrl) {
     const blob = await (await fetch(dataUrl)).blob();
-    const ext = blob.type.includes("png") ? "png" : "jpg";
+    await ensureSession();
+    const ext = blob.type.includes("png") ? "png" : blob.type.includes("webp") ? "webp" : "jpg";
     const name = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())) + "." + ext;
     let lastErr;
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -478,14 +515,16 @@
   }
 
   // Compress uploaded images cleanly via Canvas
-  function compressImageFile(file, maxDim = 780, quality = 0.8) {
+  function compressImageFile(file, maxDim, quality = 0.95) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => {
+        // صور المنتجات تترفع زي ما هي من غير أي ضغط
+        if (!maxDim && /^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= 5242880) return resolve(e.target.result);
         const img = new Image();
         img.onload = () => {
           let { width, height } = img;
-          if (width > maxDim || height > maxDim) {
+          if (maxDim && (width > maxDim || height > maxDim)) {
             if (width > height) {
               height = Math.round((height * maxDim) / width);
               width = maxDim;
@@ -1364,7 +1403,7 @@
         const fd = new FormData(e.target);
         const gov = String(fd.get("governorate") || "القاهرة");
         const sh = getShippingCost(gov);
-        const orderNum = `SB-${1001 + state.orders.length}`;
+        const orderNum = `SB-${String(Date.now()).slice(-6)}`;
         const order = {
           id: orderNum,
           customerName: String(fd.get("customerName")).trim(),
@@ -1380,6 +1419,22 @@
           createdAt: Date.now(),
         };
 
+        const btn = e.target.querySelector("[type=submit]");
+        if (btn.disabled) return;
+        btn.disabled = true;
+        let items = order.items.map((i) => `• ${i.name} (${i.color} - ${i.size}) × ${i.qty}`).join("\n");
+        if (order.notes) items += "\nملاحظات: " + order.notes;
+        try {
+          await sbFetch("/rest/v1/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+            body: JSON.stringify({ name: order.customerName, phone: order.phone, address: `${gov} - ${order.address}`.slice(0, 300), items: items.slice(0, 2000), total: order.total }),
+          });
+        } catch (_) {
+          btn.disabled = false;
+          showToast("الطلب ما اتبعتش، راجعي الاسم والموبايل (8 أرقام على الأقل) والنت", "error");
+          return;
+        }
         state.orders.unshift(order);
         state.cart = [];
         await persist();
@@ -1397,6 +1452,7 @@
             <button class="icon-btn" id="closeCartBtn" aria-label="إغلاق">${ICONS.close}</button>
           </div>
           <div class="drawer-body" id="cartBody">
+            ${state.orders.length ? `<details class="info-note" style="flex-shrink:0"><summary><strong>طلباتي (${state.orders.length})</strong></summary>${state.orders.map((o) => `<p>${escapeHtml(o.id)} • ${formatDate(o.createdAt)} • ${formatPrice(o.total)}<br>${(o.items || []).map((i) => `${escapeHtml(i.name)} × ${i.qty}`).join("، ")}</p>`).join("")}</details>` : ""}
             ${
               state.cart.length === 0
                 ? `<div style="text-align:center;margin:auto;padding:2rem 1rem;color:var(--ink-muted);">
@@ -1541,76 +1597,46 @@
   // ==================== Admin Login & Dashboard ====================
   function openAdminAccess() {
     if (!IS_ADMIN_PAGE) return;
-    if (adminAuthed) {
+    const host = document.getElementById("modalHost");
+    if (session) {
+      adminAuthed = true;
       viewMode = "admin";
+      host.innerHTML = "";
       renderApp();
-      window.scrollTo({ top: 0 });
+      loadOrders().then(renderApp).catch(() => showToast("مش قادرين نحمّل الطلبات", "error"));
       return;
     }
-    const savedHash = localStorage.getItem(ADMIN_HASH_KEY);
-    const host = document.getElementById("modalHost");
     host.innerHTML = `
-      <div class="modal-backdrop" id="loginBackdrop">
-        <div class="modal-card modal-card-sm">
-          <div class="modal-header">
-            <h3>دخول لوحة التحكم</h3>
-          </div>
-          <form class="modal-body" id="adminLoginForm">
-            <div style="text-align:center;margin-bottom:1rem;">
-              <div style="width:48px;height:48px;border-radius:50%;background:var(--bg-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 0.65rem;">
-                ${ICONS.lock}
-              </div>
-              <p style="margin:0;font-size:0.88rem;color:var(--ink-soft);">${savedHash ? "أدخلي كلمة المرور لإدارة المنتجات والأسعار" : "أول مرة هنا: اختاري كلمة سر للوحة التحكم على الجهاز ده"}</p>
-            </div>
-            <div class="form-group" style="margin-bottom:0.85rem;">
-              <label for="adminPinInput">كلمة المرور</label>
-              <input id="adminPinInput" type="password" class="form-control" placeholder="أدخلي كلمة المرور..." autocomplete="${savedHash ? "current-password" : "new-password"}" autofocus required />
-            </div>
-            ${savedHash ? "" : `<div class="form-group" style="margin-bottom:0.85rem;">
-              <label for="adminPinConfirm">تأكيد كلمة المرور</label>
-              <input id="adminPinConfirm" type="password" class="form-control" placeholder="اكتبيها تاني..." autocomplete="new-password" required />
-            </div>`}
-            <p id="loginErr" style="color:var(--danger);font-size:0.82rem;margin:-0.4rem 0 0.7rem;" hidden></p>
-            <button type="submit" class="btn btn-primary btn-block">${savedHash ? "دخول" : "تعيين كلمة السر والدخول"}</button>
-            ${savedHash ? `<button type="button" class="btn btn-soft btn-block" id="resetAdminPassBtn" style="margin-top:0.5rem;">نسيت كلمة السر / إعادة تعيين</button>` : ""}
-            <a href="/" class="btn btn-soft btn-block" style="margin-top:0.5rem;text-align:center;">رجوع للمتجر</a>
-          </form>
-        </div>
-      </div>
-    `;
+      <div class="modal-backdrop"><div class="modal-card modal-card-sm">
+        <div class="modal-header"><h3>دخول لوحة التحكم</h3></div>
+        <form class="modal-body" id="adminLoginForm">
+          <div class="form-group"><label>الإيميل</label><input id="adminEmail" type="email" class="form-control" autocomplete="username" required /></div>
+          <div class="form-group"><label>كلمة السر</label><input id="adminPinInput" type="password" class="form-control" autocomplete="current-password" required /></div>
+          <p id="loginErr" style="color:var(--danger)" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block">دخول</button>
+          <a href="/" class="btn btn-soft btn-block">رجوع للمتجر</a>
+        </form>
+      </div></div>`;
     const err = (msg) => {
       const el = document.getElementById("loginErr");
       el.textContent = msg;
       el.hidden = false;
     };
-    document.getElementById("resetAdminPassBtn")?.addEventListener("click", () => {
-      if (!confirm("هنمسح كلمة سر اللوحة من الجهاز ده، وبعدها تختاري كلمة سر جديدة على طول. أكمل؟")) return;
-      localStorage.removeItem(ADMIN_HASH_KEY);
-      openAdminAccess();
-    });
     document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const entered = document.getElementById("adminPinInput").value;
-      if (!entered.trim()) return err("اكتبي كلمة السر الأول");
-      const h = await hashPassword(entered);
-      if (!savedHash) {
-        if (entered !== document.getElementById("adminPinConfirm").value) return err("كلمتين السر مش زي بعض");
-        localStorage.setItem(ADMIN_HASH_KEY, h);
-      } else if (h !== savedHash) {
-        return err("كلمة المرور غير صحيحة");
-      }
-      adminAuthed = true;
-      viewMode = "admin";
-      host.innerHTML = "";
-      renderApp();
-      window.scrollTo({ top: 0 });
-      showToast("أهلاً بيكي في لوحة التحكم", "success");
+      try {
+        const r = await authRequest("password", { email: document.getElementById("adminEmail").value.trim(), password: document.getElementById("adminPinInput").value });
+        if (!r.ok) return err("الإيميل أو كلمة السر غلط");
+        setSession(await r.json());
+        if ((await sbFetch("/rest/v1/rpc/is_admin", { method: "POST" })) !== true) { setSession(null); return err("الحساب ده مش أدمن"); }
+        openAdminAccess();
+      } catch (_) { err("مشكلة في الاتصال، جربي تاني"); }
     });
   }
 
   function renderAdminView() {
     const adminRoot = document.getElementById("adminView");
-    const newOrdersCount = state.orders.filter((o) => o.status === "new").length;
+    const newOrdersCount = adminOrders.filter((o) => o.status === "new").length;
     const tabs = [
       { id: "overview", label: "نظرة عامة", icon: ICONS.sliders, count: null },
       { id: "products", label: "المنتجات والأسعار", icon: ICONS.box, count: state.products.length },
@@ -1672,6 +1698,7 @@
     document.getElementById("exitToStoreBtn")?.addEventListener("click", exitToStore);
     document.getElementById("mobileExitAdminBtn")?.addEventListener("click", exitToStore);
     document.getElementById("logoutAdminBtn")?.addEventListener("click", () => {
+      setSession(null);
       adminAuthed = false;
       viewMode = "store";
       renderApp();
@@ -1690,8 +1717,8 @@
   function renderAdminOverview(container) {
     const totalProducts = state.products.length;
     const availProducts = state.products.filter((p) => p.status !== "out").length;
-    const newOrders = state.orders.filter((o) => o.status === "new").length;
-    const totalOrders = state.orders.length;
+    const newOrders = adminOrders.filter((o) => o.status === "new").length;
+    const totalOrders = adminOrders.length;
 
     const maxCatCount = Math.max(
       1,
@@ -1737,12 +1764,12 @@
           </div>
           <div class="table-scroll">
             ${
-              state.orders.length === 0
+              adminOrders.length === 0
                 ? `<div style="padding:2rem;text-align:center;color:var(--ink-muted);">مفيش طلبات لسه</div>`
                 : `<table class="data-table" style="min-width:480px;">
                     <thead><tr><th>رقم الطلب</th><th>العميلة</th><th>المحافظة</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
                     <tbody>
-                      ${state.orders
+                      ${adminOrders
                         .slice(0, 5)
                         .map((o) => {
                           const st = orderStatusMeta(o.status);
@@ -2322,94 +2349,24 @@
 
   function renderAdminOrders(container) {
     container.innerHTML = `
-      <div class="admin-topbar">
-        <div>
-          <h1>إدارة الطلبات</h1>
-          <p>الطلبات اللي اتعملت من الجهاز ده، مع إمكانية متابعة الحالة والرد على واتساب. طلبات الزوار بتوصل على واتساب/فيسبوك.</p>
-        </div>
-      </div>
-
-      <div class="panel-card">
-        <div class="table-scroll">
-          ${
-            state.orders.length === 0
-              ? `<div style="padding:3rem;text-align:center;color:var(--ink-muted);">مفيش طلبات مسجلة لسه</div>`
-              : `<table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>الطلب</th>
-                      <th>العميلة والموبايل</th>
-                      <th>العنوان</th>
-                      <th>المنتجات</th>
-                      <th>الإجمالي</th>
-                      <th>الحالة</th>
-                      <th>إجراءات</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${state.orders
-                      .map((o) => {
-                        const itemsSummary = (o.items || [])
-                          .map((i) => `${escapeHtml(i.name)} (${escapeHtml(i.size)} / ${escapeHtml(i.color)}) × ${i.qty}`)
-                          .join("<br/>");
-                        const phoneClean = sanitizePhoneForWA(o.phone);
-                        const waReply = phoneClean
-                          ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(
-                              `أهلاً ${o.customerName}، بخصوص طلبك رقم ${o.id} من ســـBrandـــو بقيمة ${formatPrice(o.total)}`
-                            )}`
-                          : "";
-                        return `
-                          <tr>
-                            <td><strong>${escapeHtml(o.id)}</strong><br/><span style="font-size:0.74rem;color:var(--ink-muted);">${formatDate(o.createdAt)}</span></td>
-                            <td><strong>${escapeHtml(o.customerName)}</strong><br/><span style="font-size:0.8rem;direction:ltr;display:inline-block;">${escapeHtml(o.phone)}</span></td>
-                            <td style="max-width:210px;font-size:0.82rem;"><strong>${escapeHtml(o.governorate)}</strong><br/>${escapeHtml(o.address)}${o.notes ? `<br/><em style="color:var(--ink-muted);">${escapeHtml(o.notes)}</em>` : ""}</td>
-                            <td style="font-size:0.8rem;min-width:170px;">${itemsSummary}</td>
-                            <td><strong>${formatPrice(o.total)}</strong><br/><span style="font-size:0.72rem;color:var(--ink-muted);">شحن: ${o.shipping === 0 ? "مجاني" : formatPrice(o.shipping)}</span></td>
-                            <td>
-                              <select class="select-control" style="padding:0.34rem 0.6rem;font-size:0.78rem;" data-order-status="${escapeHtml(o.id)}">
-                                <option value="new" ${o.status === "new" ? "selected" : ""}>جديد</option>
-                                <option value="preparing" ${o.status === "preparing" ? "selected" : ""}>جاري التجهيز</option>
-                                <option value="shipped" ${o.status === "shipped" ? "selected" : ""}>تم الشحن</option>
-                                <option value="done" ${o.status === "done" ? "selected" : ""}>مكتمل</option>
-                                <option value="cancelled" ${o.status === "cancelled" ? "selected" : ""}>ملغي</option>
-                              </select>
-                            </td>
-                            <td>
-                              <div class="action-btns">
-                                ${waReply ? `<a href="${waReply}" target="_blank" rel="noopener" class="mini-btn" style="background:var(--success-bg);color:var(--success);">واتساب</a>` : ""}
-                                <button class="mini-btn danger" data-del-order="${escapeHtml(o.id)}">حذف</button>
-                              </div>
-                            </td>
-                          </tr>`;
-                      })
-                      .join("")}
-                  </tbody>
-                </table>`
-          }
-        </div>
-      </div>
-    `;
-
-    container.querySelectorAll("[data-order-status]").forEach((sel) => {
-      sel.addEventListener("change", async () => {
-        const order = state.orders.find((o) => o.id === sel.dataset.orderStatus);
-        if (order) {
-          order.status = sel.value;
-          await persist();
-          renderAdminView();
-          showToast("تم تحديث حالة الطلب", "success");
-        }
-      });
-    });
-
-    container.querySelectorAll("[data-del-order]").forEach((btn) => {
+      <div class="admin-topbar"><h1>الطلبات</h1></div>
+      ${adminOrders.length ? adminOrders.map((o) => `
+        <div class="panel-card"><div class="panel-body">
+          <strong>${escapeHtml(o.id)} • ${escapeHtml(o.customerName)}</strong> <span class="status-pill ${orderStatusMeta(o.status).cls}">${orderStatusMeta(o.status).label}</span><br>
+          <a href="tel:${escapeHtml(o.phone)}" dir="ltr">${escapeHtml(o.phone)}</a><br>
+          ${escapeHtml(o.governorate)} - ${escapeHtml(o.address)}
+          <p style="white-space:pre-line">${escapeHtml(o.items)}</p>
+          <strong>${formatPrice(o.total)}</strong> • ${formatDate(o.createdAt)}<br>
+          <button class="mini-btn" data-done="${o.rowId}">${o.status === "done" ? "رجّعه جديد" : "تم"}</button>
+        </div></div>`).join("") : "<p>مفيش طلبات لسه</p>"}`;
+    container.querySelectorAll("[data-done]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (confirm("حذف الطلب ده نهائياً؟")) {
-          state.orders = state.orders.filter((o) => o.id !== btn.dataset.delOrder);
-          await persist();
+        const o = adminOrders.find((x) => String(x.rowId) === btn.dataset.done);
+        try {
+          await sbFetch("/rest/v1/orders?id=eq." + o.rowId, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ done: o.status !== "done" }) });
+          await loadOrders();
           renderAdminView();
-          showToast("تم حذف الطلب");
-        }
+        } catch (_) { showToast("التحديث ما تمش", "error"); }
       });
     });
   }
@@ -2567,10 +2524,6 @@
                 <label>حد الشحن المجاني (ج.م) — 0 لإلغاءه</label>
                 <input type="number" min="0" name="freeShippingThreshold" class="form-control" value="${Number(s.freeShippingThreshold || 0)}" />
               </div>
-              <div class="form-group">
-                <label>كلمة مرور جديدة للوحة التحكم (على الجهاز ده)</label>
-                <input type="password" name="adminPin" class="form-control" placeholder="سيبيها فاضية لو مش عايزة تغيريها" autocomplete="new-password" />
-              </div>
             </div>
             <div style="margin-top:1.25rem;display:flex;justify-content:flex-end;">
               <button type="submit" class="btn btn-primary">حفظ كل الإعدادات</button>
@@ -2632,8 +2585,6 @@
       state.settings.shippingCairo = Number(fd.get("shippingCairo")) || 0;
       state.settings.shippingOther = Number(fd.get("shippingOther")) || 0;
       state.settings.freeShippingThreshold = Number(fd.get("freeShippingThreshold")) || 0;
-      const pin = String(fd.get("adminPin") || "");
-      if (pin.trim()) localStorage.setItem(ADMIN_HASH_KEY, await hashPassword(pin));
       await persist();
       renderAdminView();
       showToast("تم حفظ كل الإعدادات بنجاح", "success");
@@ -2687,6 +2638,10 @@
 
   // ==================== Boot ====================
   async function init() {
+    // الصورة كلها تبان جوه الإطار من غير قص ولا زوم
+    const fit = document.createElement("style");
+    fit.textContent = ".product-media img,.detail-media img,.gallery-thumb img,.admin-gallery-item>img,.cart-item img,.table-product img{object-fit:contain!important}.product-card:hover .product-media img{transform:none}.detail-gallery,.detail-info{min-width:0}@media(max-width:860px){.detail-media{aspect-ratio:3/4;max-height:65vh;width:100%}}";
+    document.head.appendChild(fit);
     const saved = await loadPersistedState();
     if (saved && saved.settings) {
       const { adminPin, ...savedSettings } = saved.settings;
@@ -2694,7 +2649,7 @@
         ...DEFAULT_STATE(),
         ...saved,
         products: [],
-        orders: (saved.orders || []).filter((o) => o.id !== "SB-1001"),
+        orders: saved.orders || [],
         settings: { ...DEFAULT_STATE().settings, ...savedSettings },
       };
     }
@@ -2711,7 +2666,7 @@
       if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
       if (document.getElementById("modalHost")?.children.length) return;
       if (IS_ADMIN_PAGE && !adminAuthed) return;
-      try { await loadProductsFromSupabase(); renderApp(); } catch (_) {}
+      try { await loadProductsFromSupabase(); if (adminAuthed) await loadOrders(); renderApp(); } catch (_) {}
     };
     setInterval(refreshFromSupabase, 20000);
     window.addEventListener("focus", refreshFromSupabase);
