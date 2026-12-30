@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>الطلبات</title>
+<style>body{font-family:system-ui;max-width:640px;margin:auto;padding:16px}input,button{font:inherit;padding:10px;margin:4px 0;box-sizing:border-box}input{width:100%}article{border:1px solid #ccc;border-radius:10px;padding:12px;margin:10px 0;white-space:pre-line}</style></head>
+<body><h2>طلبات المتجر</h2>
+<form id="login"><input id="email" type="email" placeholder="إيميل الأدمن" required><input id="pw" type="password" placeholder="كلمة السر" required><button>دخول</button></form>
+<p id="msg"></p><div id="list"></div>
+<script>
+const URL_="https://pnasikvjvrdktioctiwk.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuYXNpa3ZqdnJka3Rpb2N0aXdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDA1MzAsImV4cCI6MjExNDExNjUzMH0.r7zZzLfmKPJrhI6GOW94gNW923CnzLBh3fVVwnI9-64";
+let token="",timer;
+const $=id=>document.getElementById(id);
+const api=(path,opt={})=>fetch(URL_+path,{cache:"no-store",...opt,headers:{apikey:KEY,Authorization:"Bearer "+(token||KEY),"Content-Type":"application/json"}});
+async function load(){
+  const r=await api("/rest/v1/orders?select=*&order=created_at.desc");
+  if(!r.ok){clearInterval(timer);token="";$("login").hidden=false;$("msg").textContent="سجّل دخول تاني";return}
+  const rows=await r.json();
+  $("msg").textContent=rows.length?"":"مفيش طلبات لسه";
+  $("list").replaceChildren(...rows.map(o=>{
+    const a=document.createElement("article"),b=document.createElement("button");
+    a.textContent=`#${o.id} ${o.done?"✅":"🆕"}\n${o.name} - ${o.phone}\n${o.address}\n${o.items}\nالإجمالي: ${o.total} ج.م\n${new Date(o.created_at).toLocaleString("ar-EG")}\n`;
+    b.textContent=o.done?"رجّعه جديد":"تم";
+    b.onclick=async()=>{await api("/rest/v1/orders?id=eq."+o.id,{method:"PATCH",body:JSON.stringify({done:!o.done})});load()};
+    a.append(b);return a}));
+}
+$("login").onsubmit=async e=>{
+  e.preventDefault();token="";
+  const r=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:$("email").value.trim(),password:$("pw").value})});
+  if(!r.ok){$("msg").textContent="الإيميل أو كلمة السر غلط";return}
+  token=(await r.json()).access_token;$("login").hidden=true;load();timer=setInterval(load,20000);
+};
+</script></body></html>
