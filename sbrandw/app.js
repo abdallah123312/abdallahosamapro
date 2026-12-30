@@ -292,6 +292,7 @@
   async function persist() {
     const { products, ...localOnly } = state; // products live in Supabase
     await savePersistedState(localOnly);
+    queueSettingsPush();
   }
 
   // ==================== Supabase (products) ====================
@@ -299,7 +300,7 @@
     return { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY, ...(extra || {}) };
   }
   async function sbFetch(path, opts) {
-    const r = await fetch(SUPABASE_URL + path, { ...(opts || {}), headers: sbHeaders((opts || {}).headers) });
+    const r = await fetch(SUPABASE_URL + path, { cache: "no-store", ...(opts || {}), headers: sbHeaders((opts || {}).headers) });
     if (!r.ok) throw new Error("Supabase " + r.status);
     const txt = await r.text();
     return txt ? JSON.parse(txt) : null;
@@ -351,9 +352,42 @@
       sold_out: p.status === "out",
     };
   }
+  const SETTINGS_ROW_NAME = "__site_settings__";
+  let settingsRowId = null;
+  let lastSettingsJson = "";
+  function applyRemoteSettings(row) {
+    if (!row || !row.description) return;
+    if (row.description === lastSettingsJson) return;
+    try {
+      const data = JSON.parse(row.description);
+      if (data.settings) state.settings = { ...DEFAULT_STATE().settings, ...data.settings };
+      if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
+      lastSettingsJson = row.description;
+    } catch (_) {}
+  }
+  async function pushSettingsToSupabase() {
+    const payload = JSON.stringify({ settings: state.settings, categories: state.categories, updatedAt: Date.now() });
+    if (payload === lastSettingsJson) return;
+    const row = { name: SETTINGS_ROW_NAME, category: "__system__", price: 0, description: payload, available: false, sold_out: true, sizes: "", colors: "", images: [], image_url: null };
+    let rows;
+    if (settingsRowId) {
+      rows = await sbFetch("/rest/v1/products?id=eq." + encodeURIComponent(settingsRowId), { method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(row) });
+    } else {
+      rows = await sbFetch("/rest/v1/products", { method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(row) });
+    }
+    if (rows && rows[0]) { settingsRowId = rows[0].id; lastSettingsJson = payload; }
+  }
+  let pushTimer = null;
+  function queueSettingsPush() {
+    if (!IS_ADMIN_PAGE || !adminAuthed) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { pushSettingsToSupabase().catch(() => {}); }, 600);
+  }
   async function loadProductsFromSupabase() {
     const rows = await sbFetch("/rest/v1/products?select=*&order=created_at.desc");
-    state.products = (rows || []).filter((r) => r.available !== false).map(rowToProduct);
+    const settingsRow = (rows || []).find((r) => r.name === SETTINGS_ROW_NAME);
+    if (settingsRow) { settingsRowId = settingsRow.id; applyRemoteSettings(settingsRow); }
+    state.products = (rows || []).filter((r) => r.available !== false && r.name !== SETTINGS_ROW_NAME).map(rowToProduct);
     for (const p of state.products) {
       if (p.category && !state.categories.includes(p.category)) state.categories.push(p.category);
     }
@@ -2672,6 +2706,16 @@
     }
     renderApp();
     if (IS_ADMIN_PAGE) openAdminAccess();
+    const refreshFromSupabase = async () => {
+      const ae = document.activeElement;
+      if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+      if (document.getElementById("modalHost")?.children.length) return;
+      if (IS_ADMIN_PAGE && !adminAuthed) return;
+      try { await loadProductsFromSupabase(); renderApp(); } catch (_) {}
+    };
+    setInterval(refreshFromSupabase, 20000);
+    window.addEventListener("focus", refreshFromSupabase);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshFromSupabase(); });
   }
 
   if (document.readyState === "loading") {
