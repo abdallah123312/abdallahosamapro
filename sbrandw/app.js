@@ -354,6 +354,11 @@
     if (row.image_url && !a.includes(row.image_url)) a.unshift(row.image_url);
     return a;
   }
+  const COLOR_HEX = { "أسود": "#1c1c1c", "اسود": "#1c1c1c", "أبيض": "#ffffff", "ابيض": "#ffffff", "أوف وايت": "#f5f0e6", "بيج": "#d9c3a0", "كريمي": "#f1e6cf", "بني": "#6f4a32", "كافيه": "#8a6a4f", "جملي": "#b98a55", "رمادي": "#8c8c8c", "رصاصي": "#6e6e73", "أحمر": "#c0262c", "احمر": "#c0262c", "نبيتي": "#6d1a2a", "عنابي": "#5c1d24", "بينك": "#e88fac", "وردي": "#e88fac", "روز": "#c98f96", "موف": "#9b7a9e", "بنفسجي": "#6b3fa0", "لبني": "#9ecbe8", "أزرق": "#2456a6", "ازرق": "#2456a6", "كحلي": "#1d2a4d", "أخضر": "#2f6f4e", "اخضر": "#2f6f4e", "زيتي": "#5d6532", "منت": "#a8d8c0", "أصفر": "#e8c531", "اصفر": "#e8c531", "مستردة": "#c99a2e", "برتقالي": "#e0762c" };
+  function parseColor(entry) {
+    const [name, hex] = String(entry).split("|");
+    return { name: name.trim(), hex: /^#[0-9a-f]{6}$/i.test(hex || "") ? hex : COLOR_HEX[name.trim()] || "#cfc4c1" };
+  }
   function rowToProduct(row) {
     const colors = splitList(row.colors);
     return {
@@ -366,7 +371,7 @@
       status: row.sold_out ? "out" : row.low_stock ? "low" : "available",
       featured: Boolean(row.featured),
       sizes: splitList(row.sizes).length ? splitList(row.sizes) : ["Free Size"],
-      colors: colors.length ? colors.map((name) => ({ name, hex: "#5C1D24" })) : [{ name: "الافتراضي", hex: "#5C1D24" }],
+      colors: colors.length ? colors.map(parseColor) : [{ name: "الافتراضي", hex: "#5C1D24" }],
       image: rowImages(row)[0] || ASSETS.prod_burgundy,
       images: rowImages(row),
       description: row.description || "",
@@ -381,7 +386,7 @@
       old_price: p.oldPrice ? Number(p.oldPrice) : null,
       description: p.description || "",
       sizes: (p.sizes || []).join(", "),
-      colors: (p.colors || []).map((c) => c.name).join(", "),
+      colors: (p.colors || []).map((c) => c.name + "|" + c.hex).join(", "),
       image_url: (p.images && p.images[0]) || p.image || null,
       images: p.images && p.images.length ? [...new Set(p.images.filter(Boolean))] : p.image ? [p.image] : [],
       available: true,
@@ -478,7 +483,6 @@
       if (!rows || !rows.length) throw new Error("المنتج ما اتحفظش");
     }
     const saved = rowToProduct(rows[0]);
-    saved.colors = payload.colors;
     return saved;
   }
   async function patchProductInSupabase(p) {
