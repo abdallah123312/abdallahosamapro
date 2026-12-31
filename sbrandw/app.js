@@ -1719,6 +1719,42 @@
     else if (adminTab === "settings") renderAdminSettings(content);
   }
 
+  function salesDashboardHtml() {
+    const day = (d) => new Date(d).setHours(0, 0, 0, 0);
+    const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return day(d); };
+    const sum = (list) => list.reduce((a, o) => a + (Number(o.total) || 0), 0);
+    const since = (t) => adminOrders.filter((o) => new Date(o.createdAt).getTime() >= t);
+    const card = (label, val) => `<div class="kpi-card"><div><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div></div></div>`;
+    const govs = {}, items = {};
+    adminOrders.forEach((o) => {
+      govs[o.governorate] = (govs[o.governorate] || 0) + 1;
+      String(o.items).split("\n").forEach((line) => {
+        const m = line.match(/^• (.+) \(.*\) × (\d+)$/);
+        if (m) items[m[1]] = (items[m[1]] || 0) + Number(m[2]);
+      });
+    });
+    const bars = (rows, unit) => {
+      const max = Math.max(1, ...rows.map((r) => r[1]));
+      return rows.map(([name, n]) => `<div class="cat-bar-row"><div class="cat-bar-head"><span>${escapeHtml(name)}</span><span>${n} ${unit}</span></div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:${(n / max) * 100}%"></div></div></div>`).join("") || "<p>لسه مفيش بيانات</p>";
+    };
+    const top = (map) => Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const week = [6, 5, 4, 3, 2, 1, 0].map((n) => [
+      new Date(daysAgo(n)).toLocaleDateString("ar-EG", { weekday: "long" }),
+      adminOrders.filter((o) => day(o.createdAt) === daysAgo(n)).length,
+    ]);
+    const panel = (title, body) => `<div class="panel-card"><div class="panel-head"><h2>${title}</h2></div><div class="panel-body">${body}</div></div>`;
+    return `
+      <div class="kpi-grid">
+        ${card("مبيعات النهارده", formatPrice(sum(since(daysAgo(0)))))}
+        ${card("آخر 7 أيام", formatPrice(sum(since(daysAgo(6)))))}
+        ${card("الشهر ده", formatPrice(sum(since(day(new Date(new Date().setDate(1)))))))}
+        ${card("متوسط الطلب", formatPrice(adminOrders.length ? Math.round(sum(adminOrders) / adminOrders.length) : 0))}
+      </div>
+      ${panel("الطلبات في آخر 7 أيام", bars(week, "طلب"))}
+      ${panel("أكتر القطع طلبًا", bars(top(items), "قطعة"))}
+      ${panel("أكتر المحافظات طلبًا", bars(top(govs), "طلب"))}`;
+  }
+
   function renderAdminOverview(container) {
     const totalProducts = state.products.length;
     const availProducts = state.products.filter((p) => p.status !== "out").length;
@@ -1760,6 +1796,8 @@
           <div><div class="kpi-label">طلبات جديدة</div><div class="kpi-val">${newOrders}</div></div>
         </div>
       </div>
+
+      ${salesDashboardHtml()}
 
       <div class="admin-overview-grid">
         <div class="panel-card">
