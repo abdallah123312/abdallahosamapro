@@ -299,6 +299,7 @@
   const SESSION_KEY = "sbrandw_admin_session";
   let session = null;
   let adminOrders = [];
+  let adminVisits = []; // تواريخ زيارات المتجر (صفوف __visit__ في orders، مخفية من الطلبات)
   if (IS_ADMIN_PAGE) {
     try { session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (_) {}
   }
@@ -325,11 +326,29 @@
   }
   async function loadOrders() {
     const rows = await sbFetch("/rest/v1/orders?select=*&order=created_at.desc");
-    adminOrders = (rows || []).map((o) => {
+    adminVisits = (rows || []).filter((o) => o.name === "__visit__").map((o) => o.created_at);
+    adminOrders = (rows || []).filter((o) => o.name !== "__visit__").map((o) => {
       const [gov, ...rest] = String(o.address).split(" - ");
       return { rowId: o.id, id: "#" + o.id, customerName: o.name, phone: o.phone, governorate: gov, address: rest.join(" - "),
         items: o.items, total: o.total, status: o.done ? "done" : "new", createdAt: o.created_at };
     });
+  }
+  // عدّاد زوار بسيط: زيارة واحدة لكل جلسة، من غير أي بيانات شخصية.
+  // بتتسجل كصف __visit__ في orders (الإدخال المجهول مسموح هناك، والقراءة للأدمن بس)
+  // وبتتفلتر من كل شاشات الطلبات. لو اتعمل جدول visits مخصوص بعدين، انقل التسجيل له.
+  let visitRecorded = false;
+  async function recordVisit() {
+    if (IS_ADMIN_PAGE || visitRecorded) return;
+    try { if (sessionStorage.getItem("sbrandw_visit_counted")) return; } catch (_) {}
+    visitRecorded = true;
+    try {
+      const r = await fetch(SUPABASE_URL + "/rest/v1/orders", {
+        method: "POST",
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ name: "__visit__", phone: "00000000", address: "زيارة - المتجر", items: "زيارة", total: 0, done: false }),
+      });
+      if (r.ok) { try { sessionStorage.setItem("sbrandw_visit_counted", "1"); } catch (_) {} }
+    } catch (_) {}
   }
   function sbHeaders(extra) {
     return { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + (session ? session.access : SUPABASE_ANON_KEY), ...(extra || {}) };
@@ -1797,6 +1816,12 @@
         </div>
       </div>
 
+      <div class="kpi-grid">
+        <div class="kpi-card"><div><div class="kpi-label">زوار النهارده</div><div class="kpi-val">${adminVisits.filter((d) => new Date(d).setHours(0,0,0,0) === new Date().setHours(0,0,0,0)).length}</div></div></div>
+        <div class="kpi-card"><div><div class="kpi-label">زوار آخر 7 أيام</div><div class="kpi-val">${adminVisits.filter((d) => new Date(d).getTime() >= new Date().setHours(0,0,0,0) - 6 * 864e5).length}</div></div></div>
+        <div class="kpi-card"><div><div class="kpi-label">إجمالي الزوار</div><div class="kpi-val">${adminVisits.length}</div></div></div>
+      </div>
+
       ${salesDashboardHtml()}
 
       <div class="admin-overview-grid">
@@ -2716,6 +2741,7 @@
       showToast("مش قادرين نحمّل المنتجات دلوقتي، جرّبي تاني بعد شوية", "error");
     }
     renderApp();
+    recordVisit();
     if (IS_ADMIN_PAGE) openAdminAccess();
     const refreshFromSupabase = async () => {
       const ae = document.activeElement;

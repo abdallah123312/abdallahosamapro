@@ -13,7 +13,7 @@ const api=(path,opt={})=>fetch(URL_+path,{cache:"no-store",...opt,headers:{apike
 async function load(){
   const r=await api("/rest/v1/orders?select=*&order=created_at.desc");
   if(!r.ok){clearInterval(timer);token="";$("login").hidden=false;$("msg").textContent="سجّل دخول تاني";return}
-  const rows=await r.json();
+  const rows=(await r.json()).filter(o=>o.name!=="__visit__"); // إخفاء صفوف عدّاد الزوار
   $("msg").textContent=rows.length?"":"مفيش طلبات لسه";
   $("list").replaceChildren(...rows.map(o=>{
     const a=document.createElement("article"),b=document.createElement("button");
